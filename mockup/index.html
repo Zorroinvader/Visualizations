@@ -41,8 +41,9 @@ text{fill:var(--mute);font-size:12px;paint-order:stroke;stroke:var(--under,var(-
 path.rest{stroke:var(--line);opacity:.55!important}.dim path.rest{opacity:.2!important}path.go{stroke:var(--blue);stroke-width:2}path.come{stroke:var(--mute)}
 svg.top{z-index:3}svg.top text{font-size:13px;stroke-width:6px}svg.top .out{fill:var(--text);font-weight:600}
 .zone.live,.card.src{border-color:var(--blue)!important;box-shadow:0 0 0 1px var(--blue)}.zones.dim .card:not(.near){opacity:.4}
-.info{position:absolute;left:630px;top:606px;width:572px;z-index:1;pointer-events:none}.info b{font-size:17px}.info p{margin:4px 0 12px;font-size:15px}.info small{display:block;font-size:13px}.info em{display:block;font-style:normal;font-size:14px;margin:2px 0 12px;padding-left:12px;border-left:2px solid var(--blue)}
-.cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:16px}.cmp span{display:block;color:var(--mute);margin:2px 0 12px}.cmp em{font-size:13px;margin:0}
+.info{position:absolute;left:630px;top:694px;width:572px;z-index:1;pointer-events:none}.info b{font-size:17px}.info p{margin:4px 0 12px;font-size:15px}.info small{display:block;font-size:13px}.info em{display:block;font-style:normal;font-size:14px;margin:2px 0 12px;padding-left:12px;border-left:2px solid var(--blue)}
+.from{position:absolute;border:1px dashed var(--line);border-radius:8px;padding:7px 16px;color:var(--mute);font-size:12px}
+.list span{justify-content:flex-start;align-items:center;padding:4px 12px}.list span:last-child{padding-bottom:8px}.list span small{margin-left:auto}.list i{width:12px;height:12px;margin-right:9px;border:1.5px solid var(--mute);border-radius:3px}.list .accepted i,.list .done i{background:var(--green);border-color:var(--green)}.list .rejected i{border-color:var(--line);background:var(--line)}
 </style>
 </head>
 <body>
@@ -57,7 +58,7 @@ const WHO={macbook:'IRIS Mac','windows-pc':'IRIS Windows','second-brain':'IRIS W
 const T={
  chat:['Chats','Notizen aus der Claude-App',[['title','Titel'],['text','Text'],['project','Projekt'],['date','Datum']],'title',['Lokale KI','Suche']],
  wissen:['Wissen','was aus Chats übrig bleibt',[['title','Titel'],['text','Text'],['chat_id','Chat','chat'],['project','Projekt'],['rejected','Abgelehnt'],['date','Datum']],'title',['Suche']],
- proposal:['Vorschläge','was Theia zeigt',[['title','Titel'],['kind','Art'],['state','Stand'],['vorhaben','Thema'],['chat_id','Chat','chat'],['text','Text'],['start','Beginn'],['date','Datum']],'title',['Theia']],
+ proposal:['Extrahierte Themen','was in Chats offen blieb',[['title','Titel'],['kind','Art'],['state','Stand'],['vorhaben','Gruppe'],['chat_id','Chat','chat'],['text','Text'],['start','Beginn'],['date','Datum']],'title',['Theia']],
  update:['Projekt-Einträge','Entscheidungen und offene Punkte',[['project','Projekt'],['update_type','Art'],['update','Eintrag'],['context','Warum'],['resolved_at','Erledigt','time'],['timestamp','Angelegt','time']],'update',['IRIS','Suche']],
  summary:['Zusammenfassungen','Stand je Projekt oder Thema',[['title','Titel'],['kind','Art'],['summary','Text'],['updated_at','Geändert','time']],'title',['IRIS','Suche']],
  habit:['Gewohnheiten','was IRIS über dich gelernt hat',[['text','Gewohnheit'],['aspect','Bereich'],['when','Wann'],['evidence','Beleg'],['confirmed_in','Bestätigt'],['seen_at','Gesehen','time']],'text',['IRIS']],
@@ -81,17 +82,17 @@ const group=k=>{const m=new Map();for(const r of R[k[0]])for(const v of[r[k[1]]]
 const find=(t,f,v)=>(idx[t+f]??=group([t,f])).get(v)||[]
 // Verknüpfte Zeilen: [Überschrift, Tabelle, Zeilen]
 function links(t,r){const o=[],add=(h,tt,rows)=>rows.length&&o.push([h,tt,rows]),one=(tt,k)=>{const x=by[tt]?.get(k);return x?[x]:[]}
- if(t==='chat'){add('Daraus entstandenes Wissen','wissen',find('wissen','chat_id',r._k));add('Daraus entstandene Vorschläge','proposal',find('proposal','chat_id',r._k))}
+ if(t==='chat'){add('Daraus entstandenes Wissen','wissen',find('wissen','chat_id',r._k));add('Daraus extrahierte Themen','proposal',find('proposal','chat_id',r._k))}
  if(t==='wissen'||t==='proposal')add('Kommt aus dem Chat','chat',one('chat',r.chat_id))
- if(t==='wissen')add('Abgelehnter Vorschlag','proposal',one('proposal',r._k))
+ if(t==='wissen')add('Abgelehntes Thema','proposal',one('proposal',r._k))
  if(t==='proposal')add('Als Wissen gemerkt','wissen',one('wissen',r._k))
  if(t==='update'){add('Stand des Projekts','summary',find('summary','title',r.project));add('Ersetzt','update',one('update',r.replaces));add('Im selben Projekt','update',find('update','project',r.project).filter(x=>x!==r))}
  if(t==='summary')add('Einträge des Projekts','update',find('update','project',r.title))
  if(t==='activity')add('Einträge des Projekts','update',find('update','project',r.project))
  if(t==='device')add('Letzte Anfragen','access_log',find('access_log','device',r.name))
- if(t==='access_log'){add('Gerät','device',one('device',r.device));const m={};for(const l of r.detail.loaded||[]){const[a,...b]=l.split('/'),x=by[a]?.get(b.join('/'));if(x)(m[a]??=[]).push(x)}for(const a in m)add('Freigegeben: '+T[a][0],a,m[a]);if(r.detail.key)add('Vorschlag','proposal',one('proposal',r.detail.key))}
+ if(t==='access_log'){add('Gerät','device',one('device',r.device));const m={};for(const l of r.detail.loaded||[]){const[a,...b]=l.split('/'),x=by[a]?.get(b.join('/'));if(x)(m[a]??=[]).push(x)}for(const a in m)add('Freigegeben: '+T[a][0],a,m[a]);if(r.detail.key)add('Thema','proposal',one('proposal',r.detail.key))}
  if(t==='run_log'||t==='chunk')add('Gehört zu',r.kind,one(r.kind,r.key))
- if(t==='run_log')add('Vorschläge','proposal',[...(r.detail.proposals||[]),...(r.detail.changed||[])].flatMap(k=>one('proposal',k)))
+ if(t==='run_log')add('Themen','proposal',[...(r.detail.proposals||[]),...(r.detail.changed||[])].flatMap(k=>one('proposal',k)))
  if(REAL.includes(t)){add('Im Suchindex','chunk',(idx.ch??=group(['chunk','key'])).get(r._k)?.filter(c=>c.kind===t)||[]);add('Gaias Schritte','run_log',find('run_log','key',r._k).filter(c=>c.kind===t))}
  return o}
 const show=(v,a,long)=>v==null||v===''?'<span class="mute">–</span>':a==='time'?esc(time(v)):a==='who'?esc(WHO[v]||v):a==='chat'?(x=>x?esc(name('chat',x)):esc(v))(by.chat.get(v)):v===true?'ja':v===false?'nein':typeof v==='object'?(Array.isArray(v)&&!long?num(v.length):`<code>${esc(JSON.stringify(v,null,long?1:0)).slice(0,long?6000:200)}</code>`):esc(long?v:String(v).slice(0,200))
@@ -124,29 +125,31 @@ const noteIds=new Set(PL?.mac.notes?.ids)
 function lies(k,id){const o=[];if(MEM.includes(k)){for(const d in DEVS)if(PL[d].agreed[k]?.[id]!=null)o.push(['m-'+d,DEVS[d]+', '+PL[d].path+(PL[d].agreed[k][id]===seq[k]?.[id]?'':' (älterer Stand)')]);o.push(['m-gaia','Gaia, gemeinsamer Stand'])}
  else if(k==='chat'){if(noteIds.has(id))o.push(['notes','MacBook, Original']);o.push(['chat','Gaia, Kopie'])}else o.push([SYS.includes(k)&&k!=='chunk'?'log':k,'Gaia, nur dort']);return o}
 const line=(k,n,s='')=>`<button class="row ${k===t?'on':''}" data-go="${url('orte',k)}">${n}<small>${num(s||R[k].length)}</small></button>`
-const mem=(id,title,x,y)=>{const g=id==='gaia',n=g?0:late(id);return `<div class="card" data-c="m-${id}" style="left:${x}px;top:${y}px"><b>${title}</b>${MEM.map(k=>line(k,T[k][0],g?R[k].length:Object.keys(PL[id].agreed[k]||{}).length)).join('')}<p class="${g?'':n?'late':'ok'}">${g?'was IRIS sich bei der Arbeit merkt':n?`${num(n)} noch nicht abgeglichen`:'gleich wie Gaia'}</p></div>`}
+const mem=(id,title,x,y)=>{const g=id==='gaia',n=g?0:late(id);return `<div class="card" data-c="m-${id}" style="left:${x}px;top:${y}px"><b>${title}</b>${MEM.map(k=>line(k,T[k][0],g?R[k].length:Object.keys(PL[id].agreed[k]||{}).length)).join('')}<p class="${g?'':n?'late':'ok'}">${g?'auf jedem Gerät gleich':n?`${num(n)} noch nicht abgeglichen`:'gleich wie Gaia'}</p></div>`}
 const one=(k,x,y,note)=>`<div class="card" data-c="${k}" style="left:${x}px;top:${y}px"><button class="h ${k===t?'on':''}" data-go="${url('orte',k)}">${T[k][0]}<small>${num(R[k].length)}</small></button><p>${note}</p></div>`
 const box=(c,x,y,h,p,cl='')=>`<div class="card ${cl}" data-c="${c}" style="left:${x}px;top:${y}px"><b>${h}</b><p>${p}</p></div>`
-function orte(){ return `<div class="er" id="er"><div class="map zones" style="width:1230px;height:902px"><svg aria-hidden="true" style="z-index:1"></svg>
+function orte(){ return `<div class="er" id="er"><div class="map zones" style="width:1230px;height:956px"><svg aria-hidden="true" style="z-index:1"></svg>
  <div class="zone" data-z="mac" style="left:0;top:0;width:260px;height:508px"><b>MacBook</b></div>
- <div class="zone" data-z="win" style="left:0;top:522px;width:260px;height:340px"><b>Windows</b></div>
- <div class="zone" data-z="wsl" style="left:330px;top:0;width:900px;height:862px"><b>WSL-Server<small>läuft auf dem Windows-PC</small></b></div>
- <div class="zone in" data-z="gaia" style="left:346px;top:40px;width:868px;height:510px"><b>Gaia<small>Datenbank, ${kb(D.size)}</small></b></div>
- ${box('theia',16,44,'Theia','zeigt dir Vorschläge','sys')}
+ <div class="zone" data-z="win" style="left:0;top:522px;width:260px;height:394px"><b>Windows</b></div>
+ <div class="zone" data-z="wsl" style="left:330px;top:0;width:900px;height:916px"><b>WSL-Server<small>läuft auf dem Windows-PC</small></b></div>
+ <div class="zone in" data-z="gaia" style="left:346px;top:40px;width:868px;height:606px"><b>Gaia<small>Datenbank, ${kb(D.size)}</small></b></div>
+ ${box('theia',16,44,'Theia','zeigt dir die Themen','sys')}
  ${box('claude',16,192,'Claude','hier tippst du','sys')}
  <div class="card" data-c="notes" style="left:16px;top:118px"><button class="h ${t==='chat'?'on':''}" data-go="${url('orte','chat')}">Chat-Notizen<small>${num(PL.mac.notes.n)}</small></button><p>Original, ${kb(PL.mac.notes.size)}</p></div>
  ${mem('mac','IRIS',16,282)}
  ${mem('win','IRIS',16,562)}
  ${box('backup',16,786,'Platte D:',`Sicherung, zuletzt ${time(PL.backup)}`)}
- <div class="card sys door" data-c="door" style="left:366px;top:84px;height:440px"><b>Eingang</b><p>Hier fragen alle Geräte an.<br><br>Jedes hat seinen eigenen Schlüssel.</p></div>
- ${one('chat',530,130,'die ganzen Notizen, vom Mac kopiert')}
- ${mem('gaia','Gedächtnis',530,290)}
- ${box('ki',764,130,'Lokale KI',PL.models.map(m=>esc(m.name)).join('<br>'),'sys')}
- ${one('chunk',764,330,'damit die Suche alles findet')}
- ${one('proposal',998,130,'was du noch tun könntest')}
- ${one('wissen',998,250,'was bei Chats herauskam')}
- <div class="card" data-c="log" style="left:998px;top:400px"><b>Protokoll</b>${['access_log','run_log','device'].map(k=>line(k,T[k][0])).join('')}</div>
- ${mem('wsl','IRIS',366,604)}
+ <div class="card sys door" data-c="door" style="left:366px;top:84px;height:540px"><b>Eingang</b><p>Hier fragen alle Geräte an.<br><br>Jedes hat seinen eigenen Schlüssel.</p></div>
+ <div class="from" style="left:514px;top:124px;width:692px;height:236px">Aus deinen Claude-Chats</div>
+ <div class="from" style="left:514px;top:384px;width:226px;height:248px">Aus der Arbeit mit Claude</div>
+ ${one('chat',530,158,'die ganzen Notizen, vom Mac kopiert')}
+ ${box('ki',764,158,'Lokale KI',PL.models.map(m=>esc(m.name)).join('<br>'),'sys')}
+ ${one('wissen',764,276,'was herauskam')}
+ <div class="card list" data-c="proposal" style="left:998px;top:158px"><button class="h ${t==='proposal'?'on':''}" data-go="${url('orte','proposal')}">Extrahierte Themen</button>${[['open','offen'],['accepted','angenommen'],['done','erledigt'],['rejected','abgelehnt']].map(([k,n])=>`<span class="${k}"><i></i>${n}<small>${num(R.proposal.filter(x=>x.state===k).length)}</small></span>`).join('')}</div>
+ ${mem('gaia','Gedächtnis',530,412)}
+ ${one('chunk',764,430,'damit die Suche alles findet')}
+ <div class="card" data-c="log" style="left:998px;top:430px"><b>Protokoll</b>${['access_log','run_log','device'].map(k=>line(k,T[k][0])).join('')}</div>
+ ${mem('wsl','IRIS',366,694)}
  <div class="info" id="info"></div>
  <div class="key"><span><i style="border-color:var(--blue)"></i>geht raus</span><span><i style="border-color:var(--mute)"></i>kommt an</span></div></div></div>`}
 // Verbindung: [von, nach, was, Weg]. Reihenfolge und Inhalt stehen so im Programm.
@@ -154,42 +157,42 @@ const WAY=[
  ['claude','m-mac','Frage, Notiz',[[90,254],[90,282]]],['m-mac','claude','Profil, Texte',[[170,282],[170,254]]],
  ['m-mac','door','Frage, Notiz',[[244,340],[366,340]]],['door','m-mac','Texte, neuer Stand',[[366,400],[244,400]]],
  ['notes','door','neue Chats',[[244,149],[366,149]]],
- ['theia','door','Ja oder Nein',[[244,62],[318,62],[318,90],[366,90]]],['door','theia','Vorschläge',[[366,104],[300,104],[300,78],[244,78]]],
+ ['theia','door','Ja oder Nein',[[244,62],[318,62],[318,90],[366,90]]],['door','theia','offene Themen',[[366,104],[300,104],[300,78],[244,78]]],
  ['m-win','door','Frage, Notiz',[[244,600],[284,600],[284,485],[366,485]]],['door','m-win','Texte, neuer Stand',[[366,505],[308,505],[308,640],[244,640]]],
- ['m-wsl','door','Frage, Notiz',[[396,604],[396,524]]],['door','m-wsl','Texte, neuer Stand',[[476,524],[476,604]]],
- ['door','chat','Chat',[[490,165],[530,165]]],['door','m-gaia','Notiz',[[490,340],[530,340]]],['m-gaia','door','neuer Stand',[[530,440],[490,440]]],
- ['door','ki','Frage',[[490,112],[861,112],[861,130]]],['door','chunk','Frage',[[490,256],[830,256],[830,330]]],
- ['chunk','ki','12 ähnliche Einträge',[[900,330],[900,206]]],['ki','door','nur was hilft',[[800,206],[800,232],[490,232]]],
- ['chat','ki','Chat',[[724,165],[764,165]]],['ki','proposal','Vorschlag',[[958,183],[998,183]]],
- ['chat','wissen','Wissen',[[627,206],[627,274],[998,274]]],['chat','chunk','Text',[[676,206],[676,240],[790,240],[790,330]]],
- ['m-gaia','chunk','Text',[[724,372],[764,372]]],['wissen','chunk','Text',[[1060,312],[1060,361],[958,361]]],
- ['door','proposal','Ja oder Nein',[[490,92],[1120,92],[1120,130]]],['proposal','door','Vorschläge',[[1070,130],[1070,102],[490,102]]],
- ['gaia','backup','Sicherung',[[660,550],[660,578],[322,578],[322,817],[244,817]]]]
+ ['m-wsl','door','Frage, Notiz',[[396,694],[396,624]]],['door','m-wsl','Texte, neuer Stand',[[476,624],[476,694]]],
+ ['door','chat','Chat',[[490,190],[530,190]]],['door','m-gaia','Notiz',[[490,470],[530,470]]],['m-gaia','door','neuer Stand',[[530,570],[490,570]]],
+ ['door','ki','Frage',[[490,112],[861,112],[861,158]]],['door','chunk','Frage',[[490,372],[830,372],[830,430]]],
+ ['chunk','ki','12 ähnliche Einträge',[[958,452],[978,452],[978,215],[958,215]],[978,390]],['ki','door','nur was hilft',[[800,238],[800,257],[490,257]]],
+ ['chat','ki','Chat',[[724,190],[764,190]]],['ki','proposal','Themen',[[958,183],[998,183]]],
+ ['chat','wissen','Ergebnis',[[627,238],[627,306],[764,306]]],['chat','chunk','Text',[[724,222],[744,222],[744,446],[764,446]],[744,405]],
+ ['m-gaia','chunk','Text',[[724,470],[764,470]]],['wissen','chunk','Text',[[880,338],[880,430]],[880,400]],
+ ['door','proposal','Ja oder Nein',[[490,92],[1120,92],[1120,158]]],['proposal','door','offene Themen',[[1070,158],[1070,102],[490,102]]],
+ ['gaia','backup','Sicherung',[[640,646],[640,670],[322,670],[322,817],[244,817]]]]
 const PLACE={mac:['theia','notes','claude','m-mac'],win:['m-win','backup'],gaia:['door','chat','m-gaia','ki','chunk','proposal','wissen','log']}
 PLACE.wsl=[...PLACE.gaia,'m-wsl','gaia']
 // Beschriftung auf dem längsten Stück; raus steht darüber, rein darunter, damit sich beide nicht treffen
-function label(p,text,out){let best=[0];for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(l>best[0])best=[l,p[i-1],p[i]]}
+function label(p,text,out,at0){if(at0)return `<text class="${out?'out':''}" x="${at0[0]}" y="${at0[1]}" text-anchor="middle">${text}</text>`;let best=[0];for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(l>best[0])best=[l,p[i-1],p[i]]}
  const[l,a,b]=best,up=a[0]===b[0];let x=(a[0]+b[0])/2,y=(a[1]+b[1])/2+(out?-9:19),at='middle'
  if(up){y=Math.min(a[1],b[1])+l*(out?.3:.7)+4;if(l<60){x+=9;y=(a[1]+b[1])/2+4;at='start'}}
  if(!up&&l<60&&text.length>9){x=Math.max(a[0],b[0])-4;at='end'}
  return `<text class="${out?'out':''}" x="${x}" y="${y}" text-anchor="${at}">${text}</text>`}
 // Was ein Bereich ist: [Name, Erklärung, woher, Beispiel aus den Daten]
 const clean=x=>String(x||'').replace(/^#+ .*$/gm,'').replace(/^\s*[-*] /gm,'').trim(),short=(x,n=150)=>{const c=clean(x).split('\n')[0];return c.length>n?c.slice(0,c.lastIndexOf(' ',n))+' …':c}
-// Derselbe Chat für Wissen und Vorschlag, dann sieht man den Unterschied
+// Derselbe Chat als Beispiel für Wissen und Thema
 const pair=D&&R.proposal.find(x=>x.state==='accepted'&&by.chat.get(x.chat_id)&&by.wissen.get(x.chat_id)),first=(k,f)=>R[k].find(f||(()=>true))
 const no=R.wissen.filter(x=>x.rejected).length,extra=R.chat.filter(x=>!noteIds.has(x._k)).length
 const memo=['Gedächtnis','Was IRIS sich merkt, während du mit Claude arbeitest: Entscheidungen, Projektstände, deine Gewohnheiten.','Aus deinen Sitzungen. Liegt auf jedem Gerät und in Gaia.',()=>short(first('update',x=>x.update_type==='decision')?.update)]
 const ABOUT={
  'm-gaia':memo,'m-mac':['IRIS',memo[1],'Deine Kopie auf dem Mac. Geht auch, wenn der PC aus ist.',memo[3]],'m-win':['IRIS auf Windows',memo[1],'Dieselbe Kopie wie auf dem Mac.',memo[3]],'m-wsl':['IRIS im WSL-Server',memo[1],'Dieselbe Kopie wie auf dem Mac.',memo[3]],
- wissen:['Wissen','Was bei einem alten Chat herauskam: Ergebnisse und Entscheidungen. Zum Nachschlagen, du musst nichts tun.',`Aus deinen Claude-Chats, ${num(no)} davon sind Vorschläge, die du abgelehnt hast.`,()=>short(pair&&by.wissen.get(pair.chat_id).text)],
- proposal:['Vorschläge','Was in einem Chat offen blieb und was du noch tun könntest. Du entscheidest in Theia: Ja oder Nein.','Von der lokalen KI aus deinen Claude-Chats.',()=>pair?.title],
- chat:['Chats','Die ganzen Notizen zu deinen Claude-Chats. Daraus macht Gaia Wissen und Vorschläge.',`Kopie vom Mac${extra?`, ${num(extra)} davon gibt es dort nicht mehr`:''}.`,()=>pair&&name('chat',by.chat.get(pair.chat_id))],
+ wissen:['Wissen','Was bei einem alten Chat herauskam: Ergebnisse und Entscheidungen. Zum Nachschlagen, du musst nichts tun.',`Aus deinen Claude-Chats, ${num(no)} davon sind Themen, die du abgelehnt hast.`,()=>short(pair&&by.wissen.get(pair.chat_id).text)],
+ proposal:['Extrahierte Themen','Was in einem Chat offen blieb. Keine Wissenssammlung, sondern eine Liste zum Abhaken. Du entscheidest in Theia: Ja oder Nein.','Von der lokalen KI aus deinen Claude-Chats.',()=>pair?.title],
+ chat:['Chats','Die ganzen Notizen zu deinen Claude-Chats. Daraus zieht Gaia Wissen und Themen.',`Kopie vom Mac${extra?`, ${num(extra)} davon gibt es dort nicht mehr`:''}.`,()=>pair&&name('chat',by.chat.get(pair.chat_id))],
  notes:['Chat-Notizen','Zu jedem Claude-Chat eine Notiz: worum es ging, was herauskam, was offen ist.','Geschrieben von „chats-sichern“. Das ist das Original.',()=>pair&&name('chat',by.chat.get(pair.chat_id))],
  chunk:['Suchindex','Chats, Wissen und Teile des Gedächtnisses in kleinen Stücken, damit die Suche auch Ähnliches findet. Kein eigener Inhalt.','Baut Gaia selbst, jederzeit neu.'],
- ki:['Lokale KI','Macht aus Chats Vorschläge und sortiert bei einer Suche aus, was nicht hilft. Speichert selbst nichts.','Läuft auf deinem PC, nichts geht ins Internet.'],
+ ki:['Lokale KI','Zieht offene Themen aus Chats und sortiert bei einer Suche aus, was nicht hilft. Speichert selbst nichts.','Läuft auf deinem PC, nichts geht ins Internet.'],
  door:['Eingang','Die Tür zu Gaia. Jede Frage und jede Notiz geht hier durch.','Nur Geräte mit eigenem Schlüssel kommen hinein.'],
  log:['Protokoll','Wer wann gefragt hat und was Gaia selbst getan hat.','Schreibt Gaia mit.'],
- theia:['Theia','Zeigt dir die Vorschläge. Dein Ja oder Nein geht zurück an Gaia.','Holt alles frisch aus Gaia.'],
+ theia:['Theia','Zeigt dir die extrahierten Themen. Dein Ja oder Nein geht zurück an Gaia.','Holt alles frisch aus Gaia.'],
  claude:['Claude','Hier tippst du. Claude fragt IRIS nach Früherem und gibt ihm, was wichtig ist.','Die Antwort schreibt Claude, nicht Gaia.'],
  backup:['Platte D:','Verschlüsselte Sicherung von Gaia und deinen Repos auf dem PC.','Liegt im selben PC. Geht der ganz kaputt, ist auch sie weg.'],
  update:['Projekt-Einträge','Einzelne Entscheidungen, Änderungen und offene Punkte, mit Grund.','Teil des Gedächtnisses.',memo[3]],
@@ -200,15 +203,15 @@ const ABOUT={
  access_log:['Anfragen','Jede Frage eines Geräts an Gaia.','Teil des Protokolls.'],run_log:['Gaias Schritte','Was Gaia von selbst getan hat, mit Dauer und Grund.','Teil des Protokolls.'],device:['Geräte','Wer einen Schlüssel für Gaia hat.','Teil des Protokolls.']}
 function tell(k){const a=ABOUT[k],e=(x,n)=>{const v=n?short(x?.(),n):x?.();return v?`<em>${esc(v)}</em>`:''}
  $('info').innerHTML=a?`<b>${a[0]}</b><p>${a[1]}</p>${a[3]?`<small>Zum Beispiel</small>${e(a[3])}`:''}<small>${a[2]}</small>`
- :`<div class="cmp">${[['Gedächtnis','was IRIS sich bei der Arbeit merkt',memo[3]],['Wissen','was bei einem Chat herauskam',ABOUT.wissen[3]],['Vorschlag','was du noch tun könntest',ABOUT.proposal[3]]].map(([n,w,x])=>`<div><b>${n}</b><span>${w}</span>${e(x,80)}</div>`).join('')}</div>${pair?'<small>Wissen und Vorschlag stammen hier aus demselben Chat.</small>':''}`}
+ :'<small>Fahr über einen Bereich, dann steht hier, was er ist.</small>'}
 function ways(){const m=$('er').querySelector('.map'),here=new Set(t?(key?lies(t,key):[[MEM.includes(t)?'m-gaia':SYS.includes(t)&&t!=='chunk'?'log':t]]).map(x=>x[0]):[])
  if(t&&!key&&MEM.includes(t))for(const d in DEVS)here.add('m-'+d);if(t==='chat'&&!key)here.add('notes')
  m.querySelectorAll('.card').forEach(x=>x.classList.toggle('here',here.has(x.dataset.c)))
  m.insertAdjacentHTML('beforeend','<svg class="top" aria-hidden="true"></svg>');const base=m.querySelector('svg'),top=m.querySelector('svg.top');let was
  // In Ruhe stehen nur dünne Linien; der Bereich unter der Maus zeigt, was rausgeht und was ankommt
  const focus=(card,zone)=>{const k=card||zone||'';if(k===was)return;was=k;const set=new Set(card?[card]:zone?[...PLACE[zone],zone]:[]),near=new Set(set),lit=[],text=[]
-  for(const[a,b,what,p]of WAY){const out=set.has(a)&&!set.has(b),into=set.has(b)&&!set.has(a);if(!out&&!into)continue;near.add(a);near.add(b);const d=route(p)
-   lit.push([out,`<path class="${out?'go':'come'}" d="${d}"/>${out?movers(d,'k',{fast:1}):tip(p)}`]);text.push([out,label(p,what,out)])}
+  for(const[a,b,what,p,spot]of WAY){const out=set.has(a)&&!set.has(b),into=set.has(b)&&!set.has(a);if(!out&&!into)continue;near.add(a);near.add(b);const d=route(p)
+   lit.push([out,`<path class="${out?'go':'come'}" d="${d}"/>${out?movers(d,'k',{fast:1}):tip(p)}`]);text.push([out,label(p,what,out,spot)])}
   // Kommt sehr viel an, bleibt nur beschriftet, was rausgeht
   const full=text.filter(x=>!x[0]).length>4
   base.innerHTML=WAY.map(w=>`<path class="rest" d="${route(w[3])}"/>`).join('')+lit.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');top.innerHTML=text.filter(x=>x[0]||!full).map(x=>x[1]).join('')
@@ -232,7 +235,7 @@ const tip=p=>{const[a,b]=p.slice(-2),w=Math.atan2(b[1]-a[1],b[0]-a[0]);return `<
 // ── Seitenleiste: erst die Liste, dann ein Eintrag ──
 const under=(k,r)=>{const p=k==='access_log'?[WHO[r.device]||r.device,r.detail.query?'„'+r.detail.query+'“':''] :k==='run_log'?[r.model,r.ms!=null?num(r.ms)+' ms':'']:k==='proposal'?[{open:'offen',accepted:'angenommen',rejected:'abgelehnt',done:'erledigt'}[r.state]||r.state,r.vorhaben]:k==='update'?[r.project]:k==='chunk'?[T[r.kind]?.[0]]:[r.project,typeof r.text==='string'&&k!=='habit'?r.text.replace(/^## .*$/gm,'').trim().slice(0,90):r.when||r.summary?.slice(0,90)]
  return p.filter(Boolean).join(' · ')}
-const head=(k,r)=>k==='access_log'?`${r.action}, ${time(r.at)}`:k==='run_log'?`${{index:'Durchsuchbar gemacht',scan:'Chat gelesen',group:'Themen geordnet',expire:'Vorschlag abgelaufen'}[r.step]||r.step}, ${time(r.at)}`:name(k,r)
+const head=(k,r)=>k==='access_log'?`${r.action}, ${time(r.at)}`:k==='run_log'?`${{index:'Durchsuchbar gemacht',scan:'Chat gelesen',group:'Themen gruppiert',expire:'Thema abgelaufen'}[r.step]||r.step}, ${time(r.at)}`:name(k,r)
 const item=(k,r)=>`<button class="l" data-go="${esc(url(view,k,r._k))}"><span>${esc(head(k,r))}</span><small>${esc(under(k,r))}</small></button>`
 function fill(){const s=q.trim().toLowerCase(),l=s?R[t].filter(r=>JSON.stringify(r).toLowerCase().includes(s)):R[t]
  $('items').innerHTML=l.slice(0,max).map(r=>item(t,r)).join('')+(l.length>max?`<button class="more" data-more="1">${num(l.length-max)} weitere</button>`:l.length?'':'<p class="mute">Nichts gefunden</p>')}

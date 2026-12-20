@@ -52,10 +52,10 @@ const $=i=>document.getElementById(i),num=n=>n.toLocaleString('de')
 const day=d=>new Date(d).toDateString()===new Date().toDateString()
 const time=d=>new Date(d).toLocaleString('de',day(d)?{hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})
 const DEV={macbook:['mac','IRIS Mac'],'windows-pc':['win','IRIS Windows'],'second-brain':['wsl','IRIS WSL']}
-const KIND={chat:'Chat',wissen:'Wissen',summary:'Zusammenfassung',update:'Projekt-Eintrag',habit:'Gewohnheit',activity:'Arbeitsstand',proposal:'Vorschlag',profile:'Profil',output:'Text',feedback:'Rückmeldung'}
+const KIND={chat:'Chat',wissen:'Wissen',summary:'Zusammenfassung',update:'Projekt-Eintrag',habit:'Gewohnheit',activity:'Arbeitsstand',proposal:'Thema',profile:'Profil',output:'Text',feedback:'Rückmeldung'}
 const TABS=[['all','Alle'],['mac','IRIS Mac'],['win','IRIS Windows'],['wsl','IRIS WSL'],['gaia','Gaia'],['ki','Lokale KI'],['theia','Theia']]
 const PATH={search:'POST /search',sync:'POST /sync',notes:'POST /notes',history:'POST /history',inbox:'GET /inbox',decide:'POST /inbox',planer:'GET /planer'}
-const MEAN={search:'Wissen suchen',sync:'abgleichen',notes:'Chats abgeben',history:'Verlauf abfragen',inbox:'Vorschläge holen',decide:'Entscheidung melden',planer:'Planer holen'}
+const MEAN={search:'Wissen suchen',sync:'abgleichen',notes:'Chats abgeben',history:'Verlauf abfragen',inbox:'Themen holen',decide:'Entscheidung melden',planer:'Planer holen'}
 const STATE={accepted:'angenommen',rejected:'abgelehnt',done:'erledigt',open:'wieder geöffnet'}
 const n=(k,one,many)=>k===1?'1 '+one:num(k)+' '+many
 const names=(list,total=list.length,yes)=>[...list.map(e=>({k:KIND[e.kind]||'',t:e.title,yes})),...(total>list.length?[{k:`und ${num(total-list.length)} weitere`,t:''}]:[])]
@@ -84,21 +84,21 @@ function talk(r){
  else if(act==='history'){const span=[d.first&&'ab '+new Date(d.first).toLocaleDateString('de'),d.last&&'bis '+new Date(d.last).toLocaleDateString('de')].filter(Boolean).join(' ')||'alles'
   e.title=`Was war ${d.project?'bei '+d.project:'los'}?`;e.sub=`${dev} fragt den Verlauf · ${n(d.events,'Ereignis','Ereignisse')}`
   e.parts=[[dev,'KI-Assistent'],[dev,'IRIS'],G,DB];e.steps=[[0,1,e.title],[1,2,'Verlauf, '+span,{code}],[2,3,'Alle Versionen aus dieser Zeit'],[3,2,n(d.events,'Ereignis','Ereignisse'),{back:1}],[2,1,'Hier ist der Verlauf',{back:1}],[1,0,'So war es',{back:1}]]}
- else if(act==='decide'){const t=r.target?.title||'Vorschlag';e.title=`${t}: ${STATE[d.state]||d.state}`;e.sub='Entscheidung in Theia';e.parts=[['Theia','Eingang'],G,DB]
+ else if(act==='decide'){const t=r.target?.title||'Thema';e.title=`${t}: ${STATE[d.state]||d.state}`;e.sub='Entscheidung in Theia';e.parts=[['Theia','Eingang'],G,DB]
   e.steps=[[0,1,`Juan hat das ${STATE[d.state]||d.state}`,{code,list:[{t}]}],[1,2,d.state==='rejected'?'Als abgelehnt merken, auch als Wissen':'Neuen Stand merken'],[1,0,'Gespeichert',{back:1}]]
   if(d.state==='accepted'&&['termin','kalender'].includes(r.target?.kind)){e.parts.unshift(['Mac','Kalender']);e.steps=e.steps.map(([a,b,...x])=>[a+1,b+1,...x]);e.steps.push([1,0,'Termin eintragen'])}}
- else{const k=d.open??d.accepted;e.title=act==='inbox'?'Theia holt die Vorschläge':'Theia holt den Planer';e.sub=act==='inbox'?`${num(k)} offen`:`${num(k)} angenommen`;e.parts=[['Theia',act==='inbox'?'Eingang':'Planer'],G,DB]
+ else{const k=d.open??d.accepted;e.title=act==='inbox'?'Theia holt die Themen':'Theia holt den Planer';e.sub=act==='inbox'?`${num(k)} offen`:`${num(k)} angenommen`;e.parts=[['Theia',act==='inbox'?'Eingang':'Planer'],G,DB]
   e.steps=[[0,1,act==='inbox'?'Was ist offen?':'Was habe ich angenommen?',{code}],[1,2,'Nachsehen'],[2,1,e.sub,{back:1}],[1,0,k?e.sub:'Nichts, also bleibt die Liste leer',{back:1}]]}
  return e}
 const WHY={old_chat:'Chat ist älter als 30 Tage',nothing_open:'nichts mehr offen',model_found_nothing:'die KI fand nichts',not_from_open:'stand nicht unter „Offen“',unclear:'zu unklar',neither_his_nor_a_plan:'weder deine Aufgabe noch ein klarer Plan',duplicate:'doppelt',over_limit:'zu viele',already_decided:'schon entschieden'}
 function own(r){const d=r.detail,sec=(r.ms/1000).toLocaleString('de',{maximumFractionDigits:1})+' s',e={at:r.at,on:['gaia','ki'],act:r.step,id:'o'+r.id},Q=['Lokale KI','Lesen',r.model||'nicht gebraucht'],W=['Gaia','Arbeiter'],fail=r.ok?null:[2,0,'Fehlgeschlagen: '+d.error,{back:1,bad:1}]
  e.parts=[W,DB,Q]
- if(r.step==='group'){e.title='Gaia ordnet Vorschläge nach Themen';e.sub=`${d.items} verglichen · ${d.changed.length} geändert`;e.steps=[[0,1,'Welche Vorschläge gibt es?'],[1,0,n(d.items,'Vorschlag','Vorschläge'),{back:1}],[0,2,'Was gehört zusammen?'],fail||[2,0,'Themen genannt, '+sec,{back:1}],[0,1,d.changed.length?n(d.changed.length,'Thema','Themen')+' geändert':'Nichts zu ändern']]}
- else if(r.step==='scan'){const no=(d.reasons||[]).map(x=>({t:WHY[x]||x}));e.title=`Gaia liest „${r.title||'Chat'}“`;e.sub=r.ok?n(d.proposals.length,'Vorschlag','Vorschläge')+' freigegeben':'fehlgeschlagen'
-  e.steps=[[1,0,'Dieser Chat ist neu',{list:[{t:r.title}]}]];if(d.asked)e.steps.push([0,2,'Ist hier noch etwas offen?'],fail||[2,0,'Antwort nach '+sec,{back:1}]);if(no.length)e.steps.push([0,0,'Aussortiert',{list:no}]);if(r.ok)e.steps.push([0,1,d.proposals.length?'Freigegeben für Theia':'Kein Vorschlag für Theia',{list:(r.made||[]).map(t=>({t,yes:1}))}])}
- else{e.title=r.step==='expire'?'Alter Vorschlag läuft ab':'Durchsuchbar machen fehlgeschlagen';e.sub=r.title||'';e.steps=[[0,1,e.title,{bad:!r.ok,list:r.title?[{t:r.title}]:[]}]]}
+ if(r.step==='group'){e.title='Gaia gruppiert die Themen';e.sub=`${d.items} verglichen · ${d.changed.length} geändert`;e.steps=[[0,1,'Welche Themen gibt es?'],[1,0,n(d.items,'Thema','Themen'),{back:1}],[0,2,'Was gehört zusammen?'],fail||[2,0,'Gruppen genannt, '+sec,{back:1}],[0,1,d.changed.length?n(d.changed.length,'Gruppe','Gruppen')+' geändert':'Nichts zu ändern']]}
+ else if(r.step==='scan'){const no=(d.reasons||[]).map(x=>({t:WHY[x]||x}));e.title=`Gaia liest „${r.title||'Chat'}“`;e.sub=r.ok?n(d.proposals.length,'Thema','Themen')+' freigegeben':'fehlgeschlagen'
+  e.steps=[[1,0,'Dieser Chat ist neu',{list:[{t:r.title}]}]];if(d.asked)e.steps.push([0,2,'Ist hier noch etwas offen?'],fail||[2,0,'Antwort nach '+sec,{back:1}]);if(no.length)e.steps.push([0,0,'Aussortiert',{list:no}]);if(r.ok)e.steps.push([0,1,d.proposals.length?'Freigegeben für Theia':'Kein Thema für Theia',{list:(r.made||[]).map(t=>({t,yes:1}))}])}
+ else{e.title=r.step==='expire'?'Altes Thema läuft ab':'Durchsuchbar machen fehlgeschlagen';e.sub=r.title||'';e.steps=[[0,1,e.title,{bad:!r.ok,list:r.title?[{t:r.title}]:[]}]]}
  return e}
-const before=(b,i)=>({at:b.at,on:['gaia','ki'],act:'before',id:'b'+i,title:`Gaia liest „${b.title}“`,sub:n(b.made.length,'Vorschlag','Vorschläge')+' freigegeben',note:'Vor dem Protokoll: nur das Ergebnis ist bekannt, nicht Dauer und Gründe.',parts:[['Gaia','Arbeiter'],DB,['Lokale KI','Lesen','qwen3.5:4b']],steps:[[1,0,'Dieser Chat ist neu',{list:[{t:b.title}]}],[0,2,'Ist hier noch etwas offen?'],[2,0,'Antwort',{back:1}],[0,1,'Freigegeben für Theia',{list:b.made.map(t=>({t,yes:1}))}]]})
+const before=(b,i)=>({at:b.at,on:['gaia','ki'],act:'before',id:'b'+i,title:`Gaia liest „${b.title}“`,sub:n(b.made.length,'Thema','Themen')+' freigegeben',note:'Vor dem Protokoll: nur das Ergebnis ist bekannt, nicht Dauer und Gründe.',parts:[['Gaia','Arbeiter'],DB,['Lokale KI','Lesen','qwen3.5:4b']],steps:[[1,0,'Dieser Chat ist neu',{list:[{t:b.title}]}],[0,2,'Ist hier noch etwas offen?'],[2,0,'Antwort',{back:1}],[0,1,'Freigegeben für Theia',{list:b.made.map(t=>({t,yes:1}))}]]})
 const L=window.LIVE||(typeof LIVE!=='undefined'?LIVE:null)
 const all=L?[...L.requests.map(talk),...(L.runs||[]).map(own),...(L.before||[]).map(before)].sort((a,b)=>new Date(b.at)-new Date(a.at)):[]
 let routine=false,[tab,act,pick]=location.hash.slice(1).split('/');tab||='all'
