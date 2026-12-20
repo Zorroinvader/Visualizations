@@ -1,10 +1,13 @@
 # Visualizations
 
-Zeigt, was in Gaia gerade passiert: die ganze Pipeline als Baum, jeden Schritt im Detail und den Weg
-jedes Eintrags vom Chat bis zum Ergebnis.
+Zeigt IRIS, Gaia und Theia als Baum. Man geht in ein System hinein und sieht, was es gerade macht, was es
+zuletzt gemacht hat und ob alles beim nächsten angekommen ist.
 
-Stand: Mockup mit Beispieldaten, `mockup/index.html` im Browser öffnen.
+Stand: Mockup mit erfundenen Beispieldaten, `mockup/index.html` im Browser öffnen.
 
-## Aufteilung
-- **Gaia** (Repo `IRIS`, `src/gaia`) schreibt das Protokoll `run_log` und wird die Daten nur lesend ausliefern.
-- **Dieses Repo** enthält nur die Ansicht. Keine Chat-Inhalte und keine Zugangsdaten hier ablegen.
+## Woher die Daten kommen sollen
+- **Gaia:** Datenbank, `access_log` (Anfragen der Geräte) und `run_log` (eigene Schritte). Es fehlt ein Zugang, der nur lesen darf.
+- **IRIS auf den Geräten:** merkt sich heute nur den letzten Abgleich und Fehler. Es fehlt ein Verlauf, der mit an Gaia geht.
+- **Theia:** meldet noch nicht zurück, was angekommen ist. Gaia weiß nur, was abgeholt wurde.
+
+Dieses Repo enthält nur die Ansicht. Keine Chat-Inhalte und keine Zugangsdaten hier ablegen.
