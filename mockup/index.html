@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaia · Pipeline</title>
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff,#0d1117);--sub:light-dark(#f6f8fa,#151b23);--line:light-dark(#d1d9e0,#3d444d);
+ --text:light-dark(#1f2328,#f0f6fc);--mute:light-dark(#59636e,#9198a1);--blue:light-dark(#0969da,#4493f8);
+ --green:light-dark(#1a7f37,#3fb950);--red:light-dark(#d1242f,#f85149)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding:16px 32px;background:var(--sub);border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0}h2{font-size:14px;margin:0}
+.mute{color:var(--mute)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:8px}
+header .end{margin-left:auto}
+main{max-width:1280px;margin:0 auto;padding:32px}
+.scroll{overflow-x:auto;padding:2px}
+#tree{position:relative;display:grid;grid-template-columns:repeat(5,168px);justify-content:space-between;min-width:1080px}
+#tree svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+path{fill:none;stroke:var(--line);stroke-width:1.5;transition:stroke .15s,opacity .15s}
+.col{display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:296px;position:relative}
+.col:nth-last-child(2){justify-content:flex-start}
+.head{color:var(--mute);font-size:12px;position:relative;padding-bottom:8px}
+.node{display:block;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);transition:opacity .15s,border-color .15s}
+.node:hover{background:var(--sub)}
+.node b{display:block;font-weight:600}.node span{display:block;font-size:12px;color:var(--mute)}
+.picked .node:not(.on){opacity:.35}.picked path:not(.on){opacity:.3}
+.node.on{border-color:var(--blue)}.node.sel{box-shadow:inset 0 0 0 1px var(--blue)}path.on{stroke:var(--blue)}
+.below{display:grid;grid-template-columns:1.15fr 1fr;gap:32px;margin-top:40px}
+.box{border:1px solid var(--line);border-radius:6px;overflow:hidden;align-self:start}
+.box>div:first-child{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;background:var(--sub);border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr auto;gap:0 16px;width:100%;padding:10px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row:hover{background:var(--sub)}.row.sel{box-shadow:inset 2px 0 var(--blue)}
+.row small,.step small{font-size:12px;color:var(--mute)}.row small:nth-child(3){grid-column:1/-1}
+.bad{color:var(--red)!important}
+ol{list-style:none;margin:0;padding:16px}
+.step{position:relative;padding:0 0 20px 28px}.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:4px;top:6px;width:9px;height:9px;border-radius:50%;border:2px solid var(--blue);background:var(--bg);z-index:1}
+.step::after{content:"";position:absolute;left:9.5px;top:14px;bottom:-6px;width:1.5px;background:var(--line)}
+.step:last-child::after{display:none}
+.step.fork{margin-left:24px}
+.step.fork::after{left:-14.5px;top:0}
+.step.fork .bend{position:absolute;left:-14.5px;top:-22px;width:19px;height:33px;border:solid var(--line);border-width:0 0 1.5px 1.5px;border-radius:0 0 0 8px}
+.step.out::before{border-color:var(--mute)}
+.step b,.step small{display:block}.step b{font-weight:600}
+@media(max-width:820px){main{padding:20px 16px}header{padding:12px 16px}.below{grid-template-columns:1fr}header .end{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Gaia</h1><span><i class="dot"></i>läuft, nichts wartet</span><span class="mute end">Mockup mit Beispieldaten</span></header>
+<main>
+ <div class="scroll"><div id="tree"></div></div>
+ <div class="below">
+  <section class="box"><div><h2 id="what">Letzte Schritte</h2><button id="all" class="mute" hidden>Alle zeigen</button></div><div id="rows"></div></section>
+  <section class="box"><div><h2>Weg des Eintrags</h2><span class="mute" id="when"></span></div><ol id="way"></ol></section>
+ </div>
+</main>
+<script>
+const cols=[
+ ['Geräte',[['mac','MacBook','vor 1 Minute'],['win','Windows-PC','vor 2 Minuten'],['wsl','WSL','vor 1 Minute']]],
+ ['Eingang',[['chats','Chats','680'],['entries','IRIS-Einträge','225']]],
+ ['Verarbeitung',[['read','Lesen','qwen3.5:4b'],['index','Suchbar machen','embeddinggemma:300m']]],
+ ['Ergebnis',[['ideas','Vorschläge','38'],['know','Wissen','702'],['out','Aussortiert','mit Grund']]],
+ ['Ziel',[['theia','Theia','0 offen'],['search','Suche','1.554 Textstücke']]]]
+const edges=[['mac','chats'],['mac','entries'],['win','entries'],['wsl','entries'],['chats','read'],['entries','index'],['read','ideas'],['read','know'],['read','out'],['ideas','theia'],['know','search'],['index','search']]
+// [Titel, Station, Zeit, Zeile darunter, Stationen des Wegs, Weg, Fehler?]
+const runs=[
+ ['Zugtickets prüfen','ideas','19:31','Aufgabe, angenommen in Theia',['mac','chats','read','ideas','theia'],[['Chat „Reise planen“','MacBook, 19:29'],['Gelesen','qwen3.5:4b, 1,4 s'],['Wissen „Reise planen“','durchsuchbar seit 19:31','fork'],['Vorschlag „Zugtickets prüfen“','Aufgabe aus dem Abschnitt Offen'],['Angenommen','in Theia, 19:40']]],
+ ['Alte Wanderidee','out','19:30','Chat älter als 30 Tage',['mac','chats','read','out'],[['Chat „Wanderung“','MacBook, 19:29'],['Gelesen','nach Regel, ohne Modell'],['Wissen „Wanderung“','durchsuchbar seit 19:30','fork'],['Kein Vorschlag','Chat älter als 30 Tage','out']]],
+ ['Regal bauen','know','19:30','Ergebnis und Entscheidung',['mac','chats','read','know','search'],[['Chat „Regal bauen“','MacBook, 19:28'],['Gelesen','qwen3.5:4b, 1,1 s'],['Kein Vorschlag','nichts mehr offen','fork out'],['Wissen „Regal bauen“','Ergebnis und Entscheidung'],['Durchsuchbar','embeddinggemma:300m, 0,2 s']]],
+ ['Entscheidung zur Schriftart','index','19:28','3 Textstücke',['win','entries','index','search'],[['Eintrag aus einer Sitzung','Windows-PC, 19:28'],['Durchsuchbar','embeddinggemma:300m, 0,3 s']]],
+ ['Podcast-Notiz','read','19:27','Modell nicht erreichbar, neuer Versuch folgt',['mac','chats','read'],[['Chat „Podcast“','MacBook, 19:26'],['Lesen fehlgeschlagen','Modell nicht erreichbar, neuer Versuch in 1 Minute']],true]]
+const $=i=>document.getElementById(i),tree=$('tree'),name={};let node=null,run=0
+tree.innerHTML='<svg aria-hidden="true"></svg>'+cols.map(c=>`<div class="head">${c[0]}</div>`).join('')+cols.map(c=>`<div class="col">${c[1].map(([i,t,s])=>{name[i]=t;return `<button class="node" id="${i}"><b>${t}</b><span>${s}</span></button>`}).join('')}</div>`).join('')
+const svg=tree.querySelector('svg')
+function lines(){const o=tree.getBoundingClientRect();svg.innerHTML=edges.map(([a,b])=>{const p=$(a).getBoundingClientRect(),q=$(b).getBoundingClientRect(),x=p.right-o.left,y=p.top+p.height/2-o.top,u=q.left-o.left,v=q.top+q.height/2-o.top,m=(x+u)/2;return `<path data-e="${a} ${b}" d="M${x} ${y}C${m} ${y} ${m} ${v} ${u} ${v}"/>`}).join('');mark()}
+function reach(i){const s=new Set([i]),go=(n,f,t)=>edges.forEach(e=>{if(e[f]===n){s.add(e[t]);go(e[t],f,t)}});go(i,0,1);go(i,1,0);return s}
+function mark(){const s=node?reach(node):new Set(runs[run][4]);tree.className='picked'
+ tree.querySelectorAll('.node').forEach(n=>{n.classList.toggle('on',s.has(n.id));n.classList.toggle('sel',n.id===node)})
+ svg.querySelectorAll('path').forEach(p=>{const[a,b]=p.dataset.e.split(' ');p.classList.toggle('on',s.has(a)&&s.has(b))})}
+function show(){const list=runs.map((r,i)=>[r,i]).filter(([r])=>!node||r[4].includes(node))
+ $('what').textContent=node?'Schritte: '+name[node]:'Letzte Schritte';$('all').hidden=!node
+ $('rows').innerHTML=list.map(([r,i])=>`<button class="row ${i===run?'sel':''}" data-i="${i}"><span>${r[0]}</span><small>${r[2]}</small><small class="${r[6]?'bad':''}">${name[r[1]]}: ${r[3]}</small></button>`).join('')
+ const r=runs[run];$('when').textContent=r[0]
+ $('way').innerHTML=r[5].map(([t,s,c=''])=>`<li class="step ${c}">${c.includes('fork')?'<i class="bend"></i>':''}<b>${t}</b><small>${s}</small></li>`).join('');mark()}
+tree.onclick=e=>{const n=e.target.closest('.node');if(!n)return;node=node===n.id?null:n.id;const f=runs.findIndex(r=>!node||r[4].includes(node));if(node&&f>=0&&!runs[run][4].includes(node))run=f;show()}
+$('rows').onclick=e=>{const b=e.target.closest('.row');if(b){run=+b.dataset.i;node=null;show()}}
+$('all').onclick=()=>{node=null;show()}
+addEventListener('resize',lines);show();lines()
+</script>
+</body>
+</html>
