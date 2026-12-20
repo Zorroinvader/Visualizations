@@ -41,9 +41,10 @@ text{fill:var(--mute);font-size:12px;paint-order:stroke;stroke:var(--under,var(-
 path.rest{stroke:var(--line);opacity:.55!important}.dim path.rest{opacity:.2!important}path.go{stroke:var(--blue);stroke-width:2}path.come{stroke:var(--mute)}
 svg.top{z-index:3}svg.top text{font-size:13px;stroke-width:6px}svg.top .out{fill:var(--text);font-weight:600}
 .zone.live,.card.src{border-color:var(--blue)!important;box-shadow:0 0 0 1px var(--blue)}.zones.dim .card:not(.near){opacity:.4}
-.info{position:absolute;left:630px;top:694px;width:572px;z-index:1;pointer-events:none}.info b{font-size:17px}.info p{margin:4px 0 12px;font-size:15px}.info small{display:block;font-size:13px}.info em{display:block;font-style:normal;font-size:14px;margin:2px 0 12px;padding-left:12px;border-left:2px solid var(--blue)}
+.info{position:absolute;left:930px;top:694px;width:572px;z-index:1;pointer-events:none}.info b{font-size:17px}.info p{margin:4px 0 12px;font-size:15px}.info small{display:block;font-size:13px}.info em{display:block;font-style:normal;font-size:14px;margin:2px 0 12px;padding-left:12px;border-left:2px solid var(--blue)}
 .from{position:absolute;border:1px dashed var(--line);border-radius:8px;padding:7px 16px;color:var(--mute);font-size:12px}
 .list span{justify-content:flex-start;align-items:center;padding:4px 12px}.list span:last-child{padding-bottom:8px}.list span small{margin-left:auto}.list i{width:12px;height:12px;margin-right:9px;border:1.5px solid var(--mute);border-radius:3px}.list .accepted i,.list .done i{background:var(--green);border-color:var(--green)}.list .rejected i{border-color:var(--line);background:var(--line)}
+.card.off{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -123,52 +124,58 @@ const late=d=>MEM.reduce((n,k)=>{const a=PL[d].agreed[k]||{},b=seq[k]||{};return
 const noteIds=new Set(PL?.mac.notes?.ids)
 // Orte eines Eintrags: [Karte, Name]
 function lies(k,id){const o=[];if(MEM.includes(k)){for(const d in DEVS)if(PL[d].agreed[k]?.[id]!=null)o.push(['m-'+d,DEVS[d]+', '+PL[d].path+(PL[d].agreed[k][id]===seq[k]?.[id]?'':' (älterer Stand)')]);o.push(['m-gaia','Gaia, gemeinsamer Stand'])}
- else if(k==='chat'){if(noteIds.has(id))o.push(['notes','MacBook, Original']);o.push(['chat','Gaia, Kopie'])}else o.push([SYS.includes(k)&&k!=='chunk'?'log':k,'Gaia, nur dort']);return o}
+ else if(k==='chat'){if(noteIds.has(id))o.push(['notes','MacBook, Notiz']);o.push(['chat','Gaia, Kopie'])}else o.push([SYS.includes(k)&&k!=='chunk'?'log':k,'Gaia, nur dort']);return o}
 const line=(k,n,s='')=>`<button class="row ${k===t?'on':''}" data-go="${url('orte',k)}">${n}<small>${num(s||R[k].length)}</small></button>`
 const mem=(id,title,x,y)=>{const g=id==='gaia',n=g?0:late(id);return `<div class="card" data-c="m-${id}" style="left:${x}px;top:${y}px"><b>${title}</b>${MEM.map(k=>line(k,T[k][0],g?R[k].length:Object.keys(PL[id].agreed[k]||{}).length)).join('')}<p class="${g?'':n?'late':'ok'}">${g?'auf jedem Gerät gleich':n?`${num(n)} noch nicht abgeglichen`:'gleich wie Gaia'}</p></div>`}
 const one=(k,x,y,note)=>`<div class="card" data-c="${k}" style="left:${x}px;top:${y}px"><button class="h ${k===t?'on':''}" data-go="${url('orte',k)}">${T[k][0]}<small>${num(R[k].length)}</small></button><p>${note}</p></div>`
 const box=(c,x,y,h,p,cl='')=>`<div class="card ${cl}" data-c="${c}" style="left:${x}px;top:${y}px"><b>${h}</b><p>${p}</p></div>`
-function orte(){ return `<div class="er" id="er"><div class="map zones" style="width:1230px;height:956px"><svg aria-hidden="true" style="z-index:1"></svg>
- <div class="zone" data-z="mac" style="left:0;top:0;width:260px;height:508px"><b>MacBook</b></div>
- <div class="zone" data-z="win" style="left:0;top:522px;width:260px;height:394px"><b>Windows</b></div>
- <div class="zone" data-z="wsl" style="left:330px;top:0;width:900px;height:916px"><b>WSL-Server<small>läuft auf dem Windows-PC</small></b></div>
- <div class="zone in" data-z="gaia" style="left:346px;top:40px;width:868px;height:606px"><b>Gaia<small>Datenbank, ${kb(D.size)}</small></b></div>
- ${box('theia',16,44,'Theia','zeigt dir die Themen','sys')}
- ${box('claude',16,192,'Claude','hier tippst du','sys')}
- <div class="card" data-c="notes" style="left:16px;top:118px"><button class="h ${t==='chat'?'on':''}" data-go="${url('orte','chat')}">Chat-Notizen<small>${num(PL.mac.notes.n)}</small></button><p>Original, ${kb(PL.mac.notes.size)}</p></div>
- ${mem('mac','IRIS',16,282)}
- ${mem('win','IRIS',16,562)}
- ${box('backup',16,786,'Platte D:',`Sicherung, zuletzt ${time(PL.backup)}`)}
- <div class="card sys door" data-c="door" style="left:366px;top:84px;height:540px"><b>Eingang</b><p>Hier fragen alle Geräte an.<br><br>Jedes hat seinen eigenen Schlüssel.</p></div>
- <div class="from" style="left:514px;top:124px;width:692px;height:236px">Aus deinen Claude-Chats</div>
- <div class="from" style="left:514px;top:384px;width:226px;height:248px">Aus der Arbeit mit Claude</div>
- ${one('chat',530,158,'die ganzen Notizen, vom Mac kopiert')}
- ${box('ki',764,158,'Lokale KI',PL.models.map(m=>esc(m.name)).join('<br>'),'sys')}
- ${one('wissen',764,276,'was herauskam')}
- <div class="card list" data-c="proposal" style="left:998px;top:158px"><button class="h ${t==='proposal'?'on':''}" data-go="${url('orte','proposal')}">Extrahierte Themen</button>${[['open','offen'],['accepted','angenommen'],['done','erledigt'],['rejected','abgelehnt']].map(([k,n])=>`<span class="${k}"><i></i>${n}<small>${num(R.proposal.filter(x=>x.state===k).length)}</small></span>`).join('')}</div>
- ${mem('gaia','Gedächtnis',530,412)}
- ${one('chunk',764,430,'damit die Suche alles findet')}
- <div class="card" data-c="log" style="left:998px;top:430px"><b>Protokoll</b>${['access_log','run_log','device'].map(k=>line(k,T[k][0])).join('')}</div>
- ${mem('wsl','IRIS',366,694)}
+function orte(){ return `<div class="er" id="er"><div class="map zones" style="width:1530px;height:956px"><svg aria-hidden="true" style="z-index:1"></svg>
+ <div class="zone" data-z="desk" style="left:0;top:0;width:260px;height:284px"><b>Claude Desktop<small>eigener Nutzer</small></b></div>
+ ${box('app',16,38,'App','auf Handy, Mac und PC','sys')}
+ ${box('cchat',16,122,'Chats','im Konto, überall gleich')}
+ ${box('ciris',16,206,'Eigenes IRIS','noch nicht angeschlossen','sys off')}
+ <div class="zone" data-z="mac" style="left:300px;top:0;width:260px;height:508px"><b>MacBook</b></div>
+ <div class="zone" data-z="win" style="left:300px;top:522px;width:260px;height:394px"><b>Windows</b></div>
+ <div class="zone" data-z="wsl" style="left:630px;top:0;width:900px;height:916px"><b>WSL-Server<small>läuft auf dem Windows-PC</small></b></div>
+ <div class="zone in" data-z="gaia" style="left:646px;top:40px;width:868px;height:606px"><b>Gaia<small>Datenbank, ${kb(D.size)}</small></b></div>
+ ${box('theia',316,44,'Theia','zeigt dir die Themen','sys')}
+ ${box('claude',316,192,'Claude Code','hier arbeitest du','sys')}
+ <div class="card" data-c="notes" style="left:316px;top:118px"><button class="h ${t==='chat'?'on':''}" data-go="${url('orte','chat')}">Chat-Notizen<small>${num(PL.mac.notes.n)}</small></button><p>werden von hier hochgeladen</p></div>
+ ${mem('mac','IRIS',316,282)}
+ ${mem('win','IRIS',316,562)}
+ ${box('backup',316,786,'Platte D:',`Sicherung, zuletzt ${time(PL.backup)}`)}
+ <div class="card sys door" data-c="door" style="left:666px;top:84px;height:540px"><b>Eingang</b><p>Hier fragen alle Geräte an.<br><br>Jedes hat seinen eigenen Schlüssel.</p></div>
+ <div class="from" style="left:814px;top:124px;width:692px;height:236px">Aus Claude Desktop</div>
+ <div class="from" style="left:814px;top:384px;width:226px;height:248px">Aus Claude Code</div>
+ ${one('chat',830,158,'kurze Notizen aus Claude Desktop')}
+ ${box('ki',1064,158,'Lokale KI',PL.models.map(m=>esc(m.name)).join('<br>'),'sys')}
+ ${one('wissen',1064,276,'was herauskam')}
+ <div class="card list" data-c="proposal" style="left:1298px;top:158px"><button class="h ${t==='proposal'?'on':''}" data-go="${url('orte','proposal')}">Extrahierte Themen</button>${[['open','offen'],['accepted','angenommen'],['done','erledigt'],['rejected','abgelehnt']].map(([k,n])=>`<span class="${k}"><i></i>${n}<small>${num(R.proposal.filter(x=>x.state===k).length)}</small></span>`).join('')}</div>
+ ${mem('gaia','Gedächtnis',830,412)}
+ ${one('chunk',1064,430,'damit die Suche alles findet')}
+ <div class="card" data-c="log" style="left:1298px;top:430px"><b>Protokoll</b>${['access_log','run_log','device'].map(k=>line(k,T[k][0])).join('')}</div>
+ ${mem('wsl','IRIS',666,694)}
  <div class="info" id="info"></div>
  <div class="key"><span><i style="border-color:var(--blue)"></i>geht raus</span><span><i style="border-color:var(--mute)"></i>kommt an</span></div></div></div>`}
 // Verbindung: [von, nach, was, Weg]. Reihenfolge und Inhalt stehen so im Programm.
 const WAY=[
- ['claude','m-mac','Frage, Notiz',[[90,254],[90,282]]],['m-mac','claude','Profil, Texte',[[170,282],[170,254]]],
- ['m-mac','door','Frage, Notiz',[[244,340],[366,340]]],['door','m-mac','Texte, neuer Stand',[[366,400],[244,400]]],
- ['notes','door','neue Chats',[[244,149],[366,149]]],
- ['theia','door','Ja oder Nein',[[244,62],[318,62],[318,90],[366,90]]],['door','theia','offene Themen',[[366,104],[300,104],[300,78],[244,78]]],
- ['m-win','door','Frage, Notiz',[[244,600],[284,600],[284,485],[366,485]]],['door','m-win','Texte, neuer Stand',[[366,505],[308,505],[308,640],[244,640]]],
- ['m-wsl','door','Frage, Notiz',[[396,694],[396,624]]],['door','m-wsl','Texte, neuer Stand',[[476,624],[476,694]]],
- ['door','chat','Chat',[[490,190],[530,190]]],['door','m-gaia','Notiz',[[490,470],[530,470]]],['m-gaia','door','neuer Stand',[[530,570],[490,570]]],
- ['door','ki','Frage',[[490,112],[861,112],[861,158]]],['door','chunk','Frage',[[490,372],[830,372],[830,430]]],
- ['chunk','ki','12 ähnliche Einträge',[[958,452],[978,452],[978,215],[958,215]],[978,390]],['ki','door','nur was hilft',[[800,238],[800,257],[490,257]]],
- ['chat','ki','Chat',[[724,190],[764,190]]],['ki','proposal','Themen',[[958,183],[998,183]]],
- ['chat','wissen','Ergebnis',[[627,238],[627,306],[764,306]]],['chat','chunk','Text',[[724,222],[744,222],[744,446],[764,446]],[744,405]],
- ['m-gaia','chunk','Text',[[724,470],[764,470]]],['wissen','chunk','Text',[[880,338],[880,430]],[880,400]],
- ['door','proposal','Ja oder Nein',[[490,92],[1120,92],[1120,158]]],['proposal','door','offene Themen',[[1070,158],[1070,102],[490,102]]],
- ['gaia','backup','Sicherung',[[640,646],[640,670],[322,670],[322,817],[244,817]]]]
-const PLACE={mac:['theia','notes','claude','m-mac'],win:['m-win','backup'],gaia:['door','chat','m-gaia','ki','chunk','proposal','wissen','log']}
+ ['app','cchat','Chat',[[130,100],[130,122]]],['cchat','notes','Notizen',[[244,150],[316,150]]],
+ ['app','theia','Frage',[[244,58],[316,58]],[280,49]],['theia','app','Themen',[[316,78],[244,78]],[280,97]],
+ ['claude','m-mac','Frage, Notiz',[[390,254],[390,282]]],['m-mac','claude','Profil, Texte',[[470,282],[470,254]]],
+ ['m-mac','door','Frage, Notiz',[[544,340],[666,340]]],['door','m-mac','Texte, neuer Stand',[[666,400],[544,400]]],
+ ['notes','door','neue Chats',[[544,149],[666,149]]],
+ ['theia','door','Ja oder Nein',[[544,62],[618,62],[618,90],[666,90]]],['door','theia','offene Themen',[[666,104],[600,104],[600,78],[544,78]]],
+ ['m-win','door','Frage, Notiz',[[544,600],[584,600],[584,485],[666,485]]],['door','m-win','Texte, neuer Stand',[[666,505],[608,505],[608,640],[544,640]]],
+ ['m-wsl','door','Frage, Notiz',[[696,694],[696,624]]],['door','m-wsl','Texte, neuer Stand',[[776,624],[776,694]]],
+ ['door','chat','Chat',[[790,190],[830,190]]],['door','m-gaia','Notiz',[[790,470],[830,470]]],['m-gaia','door','neuer Stand',[[830,570],[790,570]]],
+ ['door','ki','Frage',[[790,112],[1161,112],[1161,158]]],['door','chunk','Frage',[[790,372],[1130,372],[1130,430]]],
+ ['chunk','ki','12 ähnliche Einträge',[[1258,452],[1278,452],[1278,215],[1258,215]],[1278,390]],['ki','door','nur was hilft',[[1100,238],[1100,257],[790,257]]],
+ ['chat','ki','Chat',[[1024,190],[1064,190]]],['ki','proposal','Themen',[[1258,183],[1298,183]]],
+ ['chat','wissen','Ergebnis',[[927,238],[927,306],[1064,306]]],['chat','chunk','Text',[[1024,222],[1044,222],[1044,446],[1064,446]],[1044,405]],
+ ['m-gaia','chunk','Text',[[1024,470],[1064,470]]],['wissen','chunk','Text',[[1180,338],[1180,430]],[1180,400]],
+ ['door','proposal','Ja oder Nein',[[790,92],[1420,92],[1420,158]]],['proposal','door','offene Themen',[[1370,158],[1370,102],[790,102]]],
+ ['gaia','backup','Sicherung',[[940,646],[940,670],[622,670],[622,817],[544,817]]]]
+const PLACE={desk:['app','cchat','ciris'],mac:['theia','notes','claude','m-mac'],win:['m-win','backup'],gaia:['door','chat','m-gaia','ki','chunk','proposal','wissen','log']}
 PLACE.wsl=[...PLACE.gaia,'m-wsl','gaia']
 // Beschriftung auf dem längsten Stück; raus steht darüber, rein darunter, damit sich beide nicht treffen
 function label(p,text,out,at0){if(at0)return `<text class="${out?'out':''}" x="${at0[0]}" y="${at0[1]}" text-anchor="middle">${text}</text>`;let best=[0];for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(l>best[0])best=[l,p[i-1],p[i]]}
@@ -181,19 +188,23 @@ const clean=x=>String(x||'').replace(/^#+ .*$/gm,'').replace(/^\s*[-*] /gm,'').t
 // Derselbe Chat als Beispiel für Wissen und Thema
 const pair=D&&R.proposal.find(x=>x.state==='accepted'&&by.chat.get(x.chat_id)&&by.wissen.get(x.chat_id)),first=(k,f)=>R[k].find(f||(()=>true))
 const no=R.wissen.filter(x=>x.rejected).length,extra=R.chat.filter(x=>!noteIds.has(x._k)).length
-const memo=['Gedächtnis','Was IRIS sich merkt, während du mit Claude arbeitest: Entscheidungen, Projektstände, deine Gewohnheiten.','Aus deinen Sitzungen. Liegt auf jedem Gerät und in Gaia.',()=>short(first('update',x=>x.update_type==='decision')?.update)]
+const memo=['Gedächtnis','Was IRIS sich merkt, während du mit Claude Code arbeitest: Entscheidungen, Projektstände, deine Gewohnheiten.','Aus deinen Sitzungen, nicht aus Claude Desktop. Liegt auf jedem Gerät und in Gaia.',()=>short(first('update',x=>x.update_type==='decision')?.update)]
 const ABOUT={
+ desk:['Claude Desktop','Ein eigener Nutzer neben Claude Code: dein Claude-Konto mit seinen Chats, egal auf welchem Gerät du schreibst.','Der Mac lädt die Chats nur hoch, sie gehören nicht zu ihm.'],
+ app:['Claude-App','Hier schreibst du mit Claude, am Handy, am Mac oder am PC.','Nur auf dem Mac kann sie Theia fragen, zum Beispiel nach Themen und Projekten.'],
+ cchat:['Chats im Konto','Das Original deiner Chats. Es liegt bei Claude im Konto und ist auf allen Geräten gleich.','Gaia bekommt nur kurze Notizen davon, nicht die ganzen Chats.',()=>pair&&name('chat',by.chat.get(pair.chat_id))],
+ ciris:['Eigenes IRIS','Gibt es noch nicht. Claude Desktop kennt dein Gedächtnis nicht und schreibt nichts hinein.','Bisher haben nur Mac, Windows und WSL-Server einen Schlüssel für Gaia.'],
  'm-gaia':memo,'m-mac':['IRIS',memo[1],'Deine Kopie auf dem Mac. Geht auch, wenn der PC aus ist.',memo[3]],'m-win':['IRIS auf Windows',memo[1],'Dieselbe Kopie wie auf dem Mac.',memo[3]],'m-wsl':['IRIS im WSL-Server',memo[1],'Dieselbe Kopie wie auf dem Mac.',memo[3]],
  wissen:['Wissen','Was bei einem alten Chat herauskam: Ergebnisse und Entscheidungen. Zum Nachschlagen, du musst nichts tun.',`Aus deinen Claude-Chats, ${num(no)} davon sind Themen, die du abgelehnt hast.`,()=>short(pair&&by.wissen.get(pair.chat_id).text)],
  proposal:['Extrahierte Themen','Was in einem Chat offen blieb. Keine Wissenssammlung, sondern eine Liste zum Abhaken. Du entscheidest in Theia: Ja oder Nein.','Von der lokalen KI aus deinen Claude-Chats.',()=>pair?.title],
- chat:['Chats','Die ganzen Notizen zu deinen Claude-Chats. Daraus zieht Gaia Wissen und Themen.',`Kopie vom Mac${extra?`, ${num(extra)} davon gibt es dort nicht mehr`:''}.`,()=>pair&&name('chat',by.chat.get(pair.chat_id))],
- notes:['Chat-Notizen','Zu jedem Claude-Chat eine Notiz: worum es ging, was herauskam, was offen ist.','Geschrieben von „chats-sichern“. Das ist das Original.',()=>pair&&name('chat',by.chat.get(pair.chat_id))],
+ chat:['Chats','Die Notizen zu deinen Chats aus Claude Desktop. Daraus zieht Gaia Wissen und Themen.',`Kopie vom Mac${extra?`, ${num(extra)} davon gibt es dort nicht mehr`:''}.`,()=>pair&&name('chat',by.chat.get(pair.chat_id))],
+ notes:['Chat-Notizen','Zu jedem Claude-Chat eine Notiz: worum es ging, was herauskam, was offen ist.','„chats-sichern“ schreibt sie aus Claude Desktop auf den Mac, von dort gehen sie zu Gaia.',()=>pair&&name('chat',by.chat.get(pair.chat_id))],
  chunk:['Suchindex','Chats, Wissen und Teile des Gedächtnisses in kleinen Stücken, damit die Suche auch Ähnliches findet. Kein eigener Inhalt.','Baut Gaia selbst, jederzeit neu.'],
  ki:['Lokale KI','Zieht offene Themen aus Chats und sortiert bei einer Suche aus, was nicht hilft. Speichert selbst nichts.','Läuft auf deinem PC, nichts geht ins Internet.'],
  door:['Eingang','Die Tür zu Gaia. Jede Frage und jede Notiz geht hier durch.','Nur Geräte mit eigenem Schlüssel kommen hinein.'],
  log:['Protokoll','Wer wann gefragt hat und was Gaia selbst getan hat.','Schreibt Gaia mit.'],
  theia:['Theia','Zeigt dir die extrahierten Themen. Dein Ja oder Nein geht zurück an Gaia.','Holt alles frisch aus Gaia.'],
- claude:['Claude','Hier tippst du. Claude fragt IRIS nach Früherem und gibt ihm, was wichtig ist.','Die Antwort schreibt Claude, nicht Gaia.'],
+ claude:['Claude Code','Hier arbeitest du. Claude fragt IRIS nach Früherem und gibt ihm, was wichtig ist.','Die Antwort schreibt Claude, nicht Gaia.'],
  backup:['Platte D:','Verschlüsselte Sicherung von Gaia und deinen Repos auf dem PC.','Liegt im selben PC. Geht der ganz kaputt, ist auch sie weg.'],
  update:['Projekt-Einträge','Einzelne Entscheidungen, Änderungen und offene Punkte, mit Grund.','Teil des Gedächtnisses.',memo[3]],
  summary:['Zusammenfassungen','Der letzte Stand je Projekt oder Thema, damit Claude dort weitermachen kann.','Teil des Gedächtnisses.',()=>{const x=first('summary');return x&&x.title+': '+short(x.summary,110)}],
@@ -205,7 +216,7 @@ function tell(k){const a=ABOUT[k],e=(x,n)=>{const v=n?short(x?.(),n):x?.();retur
  $('info').innerHTML=a?`<b>${a[0]}</b><p>${a[1]}</p>${a[3]?`<small>Zum Beispiel</small>${e(a[3])}`:''}<small>${a[2]}</small>`
  :'<small>Fahr über einen Bereich, dann steht hier, was er ist.</small>'}
 function ways(){const m=$('er').querySelector('.map'),here=new Set(t?(key?lies(t,key):[[MEM.includes(t)?'m-gaia':SYS.includes(t)&&t!=='chunk'?'log':t]]).map(x=>x[0]):[])
- if(t&&!key&&MEM.includes(t))for(const d in DEVS)here.add('m-'+d);if(t==='chat'&&!key)here.add('notes')
+ if(t&&!key&&MEM.includes(t))for(const d in DEVS)here.add('m-'+d);if(t==='chat'&&!key)here.add('notes').add('cchat')
  m.querySelectorAll('.card').forEach(x=>x.classList.toggle('here',here.has(x.dataset.c)))
  m.insertAdjacentHTML('beforeend','<svg class="top" aria-hidden="true"></svg>');const base=m.querySelector('svg'),top=m.querySelector('svg.top');let was
  // In Ruhe stehen nur dünne Linien; der Bereich unter der Maus zeigt, was rausgeht und was ankommt
@@ -216,7 +227,7 @@ function ways(){const m=$('er').querySelector('.map'),here=new Set(t?(key?lies(t
   const full=text.filter(x=>!x[0]).length>4
   base.innerHTML=WAY.map(w=>`<path class="rest" d="${route(w[3])}"/>`).join('')+lit.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');top.innerHTML=text.filter(x=>x[0]||!full).map(x=>x[1]).join('')
   m.classList.toggle('dim',!!k);m.querySelectorAll('.card').forEach(x=>{x.classList.toggle('near',near.has(x.dataset.c));x.classList.toggle('src',x.dataset.c===card)});m.querySelectorAll('.zone').forEach(z=>z.classList.toggle('live',!card&&z.dataset.z===zone))}
- const aim=e=>{const x=e.target.closest('.card'),z=e.target.closest('.zone');focus(x?.dataset.c,z?.dataset.z);const row=e.target.closest('.row')?.dataset.go.split('/')[2];tell(row||x?.dataset.c)}
+ const aim=e=>{const x=e.target.closest('.card'),z=e.target.closest('.zone');focus(x?.dataset.c,z?.dataset.z);const row=e.target.closest('.row')?.dataset.go.split('/')[2];tell(row||x?.dataset.c||z?.dataset.z)}
  focus();tell();m.onmouseover=m.onfocusin=aim;m.addEventListener('focusin',aim);m.onmouseleave=()=>{focus();tell()}}
 // ── Bewegte Pfeile ──
 const STILL=matchMedia('(prefers-reduced-motion:reduce)').matches
