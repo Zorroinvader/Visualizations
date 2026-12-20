@@ -2,3 +2,5 @@
 node_modules/
 dist/
 .env
+# Echte Daten, bleiben auf diesem Mac
+mockup/live.js

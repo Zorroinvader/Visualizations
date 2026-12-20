@@ -1,13 +1,17 @@
 # Visualizations
 
-Zeigt IRIS, Gaia und Theia als Baum. Man geht in ein System hinein und sieht, was es gerade macht, was es
-zuletzt gemacht hat und ob alles beim nächsten angekommen ist.
+Zeigt, wie IRIS, Gaia, die lokale KI und Theia miteinander reden: wer wen über welchen Endpunkt gefragt hat,
+was zurückkam und was die lokale KI freigegeben hat.
 
-Stand: Mockup mit erfundenen Beispieldaten, `mockup/index.html` im Browser öffnen.
+```
+python3 snapshot.py     # holt den aktuellen Stand, liest nur
+open mockup/index.html
+```
 
-## Woher die Daten kommen sollen
-- **Gaia:** Datenbank, `access_log` (Anfragen der Geräte) und `run_log` (eigene Schritte). Es fehlt ein Zugang, der nur lesen darf.
-- **IRIS auf den Geräten:** merkt sich heute nur den letzten Abgleich und Fehler. Es fehlt ein Verlauf, der mit an Gaia geht.
-- **Theia:** meldet noch nicht zurück, was angekommen ist. Gaia weiß nur, was abgeholt wurde.
+`mockup/live.js` enthält echte Fragen und Titel. Die Datei bleibt auf dem Mac und gehört nie ins Repo.
 
-Dieses Repo enthält nur die Ansicht. Keine Chat-Inhalte und keine Zugangsdaten hier ablegen.
+## Was gemessen ist und was nicht
+- **Aus Gaias Protokollen:** Gerät, Endpunkt, Zeit, Frage, freigegebene und gespeicherte Einträge, Dauer.
+- **Aus dem Programmcode:** die Reihenfolge der Schritte dazwischen. Ändert sich Gaia, muss die Ansicht mit.
+- **Fehlt:** welche Einträge die KI bei einer Suche abgelehnt hat, welche Einträge ein Gerät bekam,
+  leere Abgleiche und was IRIS nur auf dem Gerät tut.

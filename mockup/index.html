@@ -3,132 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Systeme</title>
+<title>Wer fragt wen</title>
 <style>
 :root{color-scheme:light dark;
  --bg:light-dark(#fff,#0d1117);--sub:light-dark(#f6f8fa,#151b23);--line:light-dark(#d1d9e0,#3d444d);
  --text:light-dark(#1f2328,#f0f6fc);--mute:light-dark(#59636e,#9198a1);--blue:light-dark(#0969da,#4493f8);
- --green:light-dark(#1a7f37,#3fb950);--amber:light-dark(#9a6700,#d29922);--red:light-dark(#d1242f,#f85149)}
+ --green:light-dark(#1a7f37,#3fb950);--red:light-dark(#d1242f,#f85149)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
-a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding:16px 32px;background:var(--sub);border-bottom:1px solid var(--line)}
-h1{font-size:16px;margin:0;font-weight:400}h1 b{font-weight:600}h2{font-size:14px;margin:0}
-small{font-size:12px;color:var(--mute)}.mute{color:var(--mute)}.end{margin-left:auto}
-.dot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:8px}
-.dot.work{background:var(--amber);animation:p 1.6s infinite}.dot.bad{background:var(--red)}
-@keyframes p{50%{opacity:.35}}
-main{max-width:1280px;margin:0 auto;padding:32px}
-.scroll{overflow-x:auto;padding:2px}
-#tree{position:relative;display:grid;justify-content:space-between}
-#tree svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-path{fill:none;stroke:var(--line);stroke-width:1.5}path.on{stroke:var(--blue)}
-.col{display:flex;flex-direction:column;justify-content:space-around;gap:24px;position:relative}
-.node{display:block;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
-.node:hover{background:var(--sub);border-color:var(--mute)}
-.node b{display:block;font-weight:600}.node small{display:block}
-.node.to{border-style:dashed}.node.sel{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
-.over .node{padding:16px 18px}.over .node b{font-size:16px}
-.below{display:grid;grid-template-columns:1.15fr 1fr;gap:32px;margin-top:40px}.over+.x,.one{grid-template-columns:1fr}
-.box{border:1px solid var(--line);border-radius:6px;overflow:hidden;align-self:start}
-.box>div:first-child{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;background:var(--sub);border-bottom:1px solid var(--line)}
-.row{display:grid;grid-template-columns:1fr auto;gap:0 16px;width:100%;padding:10px 16px;border-bottom:1px solid var(--line)}
-.row:last-child{border:0}button.row:hover{background:var(--sub)}.row.sel{box-shadow:inset 2px 0 var(--blue)}
-.row small:nth-child(3){grid-column:1/-1}.bad small:nth-child(3){color:var(--red)}
-ol{list-style:none;margin:0;padding:16px}
-.step{position:relative;padding:0 0 20px 28px}.step:last-child{padding-bottom:0}
-.step::before{content:"";position:absolute;left:4px;top:6px;width:9px;height:9px;border-radius:50%;border:2px solid var(--blue);background:var(--bg);z-index:1}
-.step::after{content:"";position:absolute;left:9.5px;top:14px;bottom:-6px;width:1.5px;background:var(--line)}
-.step:last-child::after{display:none}.step b,.step small{display:block}.step b{font-weight:600}
-@media(max-width:820px){main{padding:20px 16px}header{padding:12px 16px}.below{grid-template-columns:1fr}.end{margin-left:0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+small,.mute{color:var(--mute)}small{font-size:12px}code{font:12px ui-monospace,Menlo,monospace}
+nav{display:flex;align-items:center;gap:4px 24px;flex-wrap:wrap;padding:0 32px;background:var(--sub);border-bottom:1px solid var(--line)}
+nav button{padding:14px 0 12px;border-bottom:2px solid transparent}nav button.on{border-color:var(--blue);font-weight:600}
+nav small{margin-left:auto}
+main{display:grid;grid-template-columns:380px minmax(0,1fr);height:calc(100vh - 50px)}
+aside{border-right:1px solid var(--line);overflow:auto}
+h2{font-size:12px;font-weight:400;color:var(--mute);margin:0;padding:16px 24px 6px}
+.ep,.ev{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;padding:6px 24px}
+.ep:hover,.ev:hover{background:var(--sub)}.ep.on,.ev.on{box-shadow:inset 2px 0 var(--blue);background:var(--sub)}
+.ev{padding:10px 24px;border-top:1px solid var(--line)}
+.ev span,.ev small:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ev small:last-child{grid-column:1/-1}
+section{overflow:auto;padding:24px 32px 48px}h1{font-size:20px;line-height:1.35;font-weight:600;margin:0 0 4px}
+#seq{position:relative;min-width:680px;margin-top:28px}
+.heads{display:grid;position:sticky;top:-24px;background:var(--bg);z-index:3;padding:8px 0}
+.sys{text-align:center;color:var(--mute);font-size:12px;border-bottom:1px solid var(--line);margin:0 8px 8px;padding-bottom:4px}
+.part{text-align:center;font-weight:600;padding:0 4px;line-height:1.3}.part small{display:block;font-weight:400}
+.life{position:absolute;top:70px;bottom:0;width:1px;background:var(--line)}
+.step{position:relative;padding:14px 0 0}
+.say{position:relative;width:max-content;max-width:62%;background:var(--bg);padding:2px 6px;z-index:1}
+.say ul{list-style:none;margin:2px 0 0;padding:0}.say li{color:var(--mute);font-size:13px}.say li b{color:var(--text);font-weight:400}
+.say .yes::before{content:"✓ ";color:var(--green)}.bad{color:var(--red)}
+.arrow{position:relative;height:12px;margin-top:2px}
+.arrow i{position:absolute;top:5px;height:0;border-top:1.5px solid var(--blue)}.arrow.back i{border-top-style:dashed;border-color:var(--mute)}
+.arrow i::after{content:"";position:absolute;right:0;top:-5px;width:7px;height:7px;border:solid var(--blue);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.arrow.left i::after{right:auto;left:0;transform:rotate(225deg)}.arrow.back i::after{border-color:var(--mute)}
+.self{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--blue);top:2px;transform:translateX(-4px)}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}aside{border:0;max-height:45vh;border-bottom:1px solid var(--line)}nav{padding:0 16px}section{padding:20px 16px}}
 </style>
 </head>
 <body>
-<header><h1 id="crumb"></h1><span id="now"></span><span class="mute end">Mockup mit Beispieldaten</span></header>
-<main><div class="scroll"><div id="tree"></div></div><div class="below" id="below"></div></main>
+<nav id="tabs"></nav>
+<main><aside id="list"></aside><section id="view"></section></main>
+<script src="live.js"></script>
 <script>
-// Knoten: [id, Name, Zeile darunter, Zustand ('', work, bad), führt in System]
-// Eintrag: [Titel, Zeit, Zeile darunter, Weg, Fehler?]
-const way=(...s)=>s.map(x=>x.split('|'))
-const S={
- '':{now:['work','Gaia liest gerade 2 Chats'],w:230,h:300,
-  cols:[[['mac','IRIS auf dem Mac','abgeglichen vor 1 Minute','','mac'],['win','IRIS auf Windows','abgeglichen vor 2 Minuten','','win'],['wsl','IRIS in WSL','abgeglichen vor 1 Minute','','wsl']],
-   [['gaia','Gaia','liest gerade 2 Chats','work','gaia']],[['theia','Theia','alles angekommen','','theia']]],
-  edges:'mac gaia,win gaia,wsl gaia,gaia theia',
-  check:[['mac','Mac und Gaia haben denselben Stand','vor 1 Minute',''],['gaia','Gaia hat noch 2 Chats zu lesen','seit 19:48','work'],['theia','Theia zeigt alle offenen Vorschläge','vor 1 Minute','']]},
- gaia:{name:'Gaia',now:['work','liest gerade „Reise planen“, danach noch 1 Chat'],w:168,h:280,first:'read',
-  cols:[[['mac','IRIS auf dem Mac','19:48','','mac'],['win','IRIS auf Windows','19:47','','win'],['wsl','IRIS in WSL','19:48','','wsl']],
-   [['import','Datenimport','zuletzt 19:48']],[['db','Datenbank','1.672 Einträge']],
-   [['read','Chats lesen','arbeitet, noch 2','work'],['group','Themen bilden','fertig 19:41'],['index','Suchbar machen','nichts wartet']],
-   [['out','Aussortiert','mit Grund'],['inbox','Vorschläge','1 offen'],['search','Suche','zuletzt 19:29']],[['theia','Theia','abgeholt 19:48','','theia']]],
-  edges:'mac import,win import,wsl import,import db,db read,db group,db index,read out,read inbox,group inbox,index search,inbox theia',
-  st:{
-   import:{facts:[['Letzter Import','19:48 vom Mac'],['Davor','19:40 von Windows'],['Abgelehnt','nichts']],
-    items:[['3 neue Einträge vom Mac','19:48','2 Chats, 1 Zusammenfassung',way('Mac schickt 3 Einträge|19:48','Geprüft und gespeichert|nichts abgelehnt','2 Chats warten aufs Lesen|seit 19:48')],['1 Entscheidung von Windows','19:40','Projekt Website',way('Windows schickt 1 Eintrag|19:40','Gespeichert|Schriftart für die Website','Durchsuchbar|19:40')]]},
-   db:{facts:[['Größe','22 MB'],['Letzte Änderung','19:48'],['Letzte Sicherung','heute 19:48']],kinds:{
-     chat:['Chats','682',[['Reise planen','19:48','vom Mac, wird gerade gelesen',way('Angelegt vom Mac|19:48','Wird gelesen|qwen3.5:4b, seit 19:49')],['Regal bauen','19:28','vom Mac, gelesen',way('Angelegt vom Mac|19:28','Gelesen|qwen3.5:4b, 1,1 s','Wissen „Regal bauen“|durchsuchbar')]]],
-     wissen:['Wissen','702',[['Regal bauen','19:30','aus dem Chat „Regal bauen“',way('Chat „Regal bauen“|vom Mac, 19:28','Wissen erzeugt|Gaia, 19:30','Durchsuchbar|embeddinggemma:300m, 0,2 s')]]],
-     proposal:['Vorschläge','39',[['Holz bestellen','19:31','offen, Aufgabe',way('Chat „Regal bauen“|vom Mac, 19:28','Vorschlag erzeugt|qwen3.5:4b, 19:31','In Theia angekommen|19:32')]]],
-     update:['Projekt-Einträge','143',[['Schriftart für die Website','19:40','Entscheidung, von Windows',way('Erste Fassung|Windows, 18:10','Geändert|Windows, 19:40','Durchsuchbar|19:40')]]],
-     summary:['Zusammenfassungen','28',[['Website','19:48','vom Mac',way('Sitzung in Claude Code|Mac','Gespeichert|19:48')]]],
-     habit:['Gewohnheiten','51',[['Will das Warum zuerst','18:26','vom Mac, 4 Belege',way('Auf dem Mac gelernt|aus 4 Gesprächen','In Gaia gespeichert|18:26')]]],
-     rest:['Sonstiges','27',[['Profil','gestern','vom Mac',way('Angelegt vom Mac|gestern')]]]}},
-   read:{facts:[['Gerade','„Reise planen“, seit 4 s'],['Danach','„Podcast“'],['Modell','qwen3.5:4b'],['Zuletzt fertig','19:31']],
-    items:[['Reise planen','jetzt','wird gelesen',way('Chat kommt an|vom Mac, 19:48','Wird gelesen|qwen3.5:4b, seit 4 s')],['Regal bauen','19:31','Wissen und 1 Vorschlag',way('Chat kommt an|vom Mac, 19:28','Gelesen|qwen3.5:4b, 1,1 s','Wissen „Regal bauen“|gespeichert','Vorschlag „Holz bestellen“|offen in Theia')],['Wanderung','19:30','Wissen, kein Vorschlag',way('Chat kommt an|vom Mac, 19:28','Nach Regel gelesen|ohne Modell','Wissen „Wanderung“|gespeichert','Kein Vorschlag|Chat älter als 30 Tage')],['Rezept','19:27','Modell nicht erreichbar, beim zweiten Mal geklappt',way('Lesen fehlgeschlagen|19:27, Modell nicht erreichbar','Neuer Versuch|19:28, geklappt'),1]]},
-   group:{facts:[['Letzter Lauf','19:41, 8 s'],['Modell','qwen3.5:4b'],['Geändert','1 Vorschlag']],items:[['16 Vorschläge geordnet','19:41','1 neues Thema: Wohnung',way('16 Vorschläge verglichen|qwen3.5:4b, 8 s','Thema „Wohnung“|1 Vorschlag zugeordnet')]]},
-   index:{facts:[['Wartet','nichts'],['Modell','embeddinggemma:300m'],['Textstücke','1.556']],items:[['Schriftart für die Website','19:40','1 Textstück, 0,1 s',way('Eintrag geändert|Windows, 19:40','Durchsuchbar|embeddinggemma:300m, 0,1 s')]]},
-   out:{facts:[['Heute','2'],['Häufigster Grund','Chat älter als 30 Tage']],items:[['Wanderung','19:30','Chat älter als 30 Tage',way('Gelesen|19:30','Kein Vorschlag|Chat älter als 30 Tage')],['Vokabeln','19:12','nichts mehr offen',way('Gelesen|19:12','Kein Vorschlag|nichts mehr offen')]]},
-   inbox:{facts:[['Offen','1'],['Angenommen','16'],['Abgelehnt','22']],items:[['Holz bestellen','19:31','offen, aus „Regal bauen“',way('Chat „Regal bauen“|vom Mac','Vorschlag erzeugt|19:31','In Theia angekommen|19:32')]]},
-   search:{facts:[['Letzte Suche','19:29 vom Mac'],['Modell zum Auswählen','qwen3.5:4b']],items:[['Welches Holz fürs Regal?','19:29','2 Treffer geladen',way('Frage vom Mac|19:29','12 Einträge verglichen|0,3 s','2 Treffer ausgewählt|qwen3.5:4b')]]}}},
- mac:{name:'IRIS auf dem Mac',now:['','alles abgeglichen, zuletzt 19:48'],w:190,h:240,low:32,first:'sync',
-  cols:[[['work','Sitzungen','Claude Code ist offen'],['chats','Claude-Chats','678 Notizen']],[['save','Merken','zuletzt 19:47'],['learn','Lernen','zuletzt 18:26']],[['mem','Gedächtnis','nichts ungesichert']],[['sync','Abgleich','vor 1 Minute']],[['gaia','Gaia','erreichbar','','gaia']]],
-  edges:'work save,work learn,chats learn,chats sync,save mem,learn mem,mem sync,sync gaia',
-  st:{
-   work:{facts:[['Offen','Claude Code im Projekt Website'],['Geladen','Profil, Projekt, 3 Gewohnheiten']],items:[['Website','19:20','Claude Code, läuft',way('Sitzung begonnen|19:20','Kontext geladen|Profil und Projekt','Zusammenfassung gespeichert|19:47')]]},
-   chats:{facts:[['Notizen','678'],['Neu seit heute','2']],items:[['Reise planen','19:46','an Gaia geschickt',way('Notiz geschrieben|Claude-App, 19:46','An Gaia geschickt|19:48')]]},
-   save:{facts:[['Zuletzt','Zusammenfassung, 19:47']],items:[['Zusammenfassung Website','19:47','aus Claude Code',way('In der Sitzung gespeichert|19:47','An Gaia geschickt|19:48')]]},
-   learn:{facts:[['Überzeugungen','22'],['Aus Chats gelernt','6'],['Chats ausgewertet','90 von 678']],items:[['Will das Warum zuerst','18:26','4 Belege',way('In 4 Gesprächen bemerkt|Claude Code','Als Gewohnheit gespeichert|18:26')]]},
-   mem:{facts:[['Projekte','9'],['Gewohnheiten','51'],['Noch nicht in Gaia','nichts']],items:[['Website','19:47','Projekt',way('Geändert|19:47','In Gaia|19:48')]]},
-   sync:{facts:[['Letzter Abgleich','19:48, geklappt'],['Nächster','19:50'],['Wartet','nichts']],items:[['3 geschickt, 1 erhalten','19:48','geklappt',way('3 Einträge geschickt|2 Chats, 1 Zusammenfassung','1 Eintrag erhalten|von Windows','Gleicher Stand wie Gaia|19:48')],['Gaia nicht erreichbar','12:40','beim nächsten Versuch geklappt',way('Keine Antwort von Gaia|12:40','Neuer Versuch|12:42, geklappt'),1]]}}},
- theia:{name:'Theia',now:['','alles angekommen, zuletzt 19:48'],w:190,h:240,first:'in',
-  cols:[[['gaia','Gaia','1 offen','','gaia']],[['in','Angekommen','1 von 1']],[['yes','Angenommen','16'],['no','Abgelehnt','22']],[['cal','Kalender','4 Termine'],['plan','Planer','12 Punkte'],['know','Zurück an Gaia','als Wissen']]],
-  edges:'gaia in,in yes,in no,yes cal,yes plan,no know',
-  st:{
-   in:{facts:[['In Gaia offen','1'],['In Theia zu sehen','1'],['Zuletzt geholt','19:48']],items:[['Holz bestellen','19:32','wartet auf dich',way('Chat „Regal bauen“|vom Mac, 19:28','Vorschlag erzeugt|Gaia, 19:31','In Theia angekommen|19:32')]]},
-   yes:{facts:[['Angenommen','16']],items:[['Zugtickets prüfen','18:40','steht im Planer',way('In Theia angekommen|18:31','Angenommen|18:40','Im Planer|18:40')]]},
-   no:{facts:[['Abgelehnt','22']],items:[['Neue Lampe','18:39','Gaia merkt sich das',way('In Theia angekommen|18:31','Abgelehnt|18:39','Als Wissen gespeichert|Gaia, 18:39')]]},
-   cal:{facts:[['Eingetragen','4']],items:[['Konzert','gestern','im Kalender',way('Angenommen|gestern','Im Kalender|geschrieben')]]},
-   plan:{facts:[['Offen','12']],items:[['Zugtickets prüfen','18:40','offen',way('Angenommen|18:40','Im Planer|18:40')]]},
-   know:{facts:[['Zuletzt','18:39']],items:[['Neue Lampe','18:39','abgelehnt',way('Abgelehnt|18:39','Als Wissen gespeichert|Gaia')]]}}}}
-for(const[i,n,t]of[['win','IRIS auf Windows','19:47'],['wsl','IRIS in WSL','19:48']])S[i]={name:n,now:['','alles abgeglichen, zuletzt '+t],w:190,h:120,first:'sync',
- cols:[[['work','Sitzungen','keine offen']],[['mem','Gedächtnis','nichts ungesichert']],[['sync','Abgleich',t]],[['gaia','Gaia','erreichbar','','gaia']]],edges:'work mem,mem sync,sync gaia',
- st:{work:{facts:[['Offen','nichts']],items:[]},mem:{facts:[['Noch nicht in Gaia','nichts']],items:[]},sync:{facts:[['Letzter Abgleich',t+', geklappt'],['Wartet','nichts']],items:[['1 Eintrag erhalten',t,'geklappt',way('1 Eintrag erhalten|vom Mac','Gleicher Stand wie Gaia|'+t)]]}}}
-const $=i=>document.getElementById(i),tree=$('tree');let item=-1
-const dot=s=>`<i class="dot ${s||''}"></i>`,route=()=>location.hash.slice(2).split('/')
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const $=i=>document.getElementById(i),num=n=>n.toLocaleString('de')
+const day=d=>new Date(d).toDateString()===new Date().toDateString()
+const time=d=>new Date(d).toLocaleString('de',day(d)?{hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})
+const DEV={macbook:['mac','IRIS Mac'],'windows-pc':['win','IRIS Windows'],'second-brain':['wsl','IRIS WSL']}
+const KIND={chat:'Chat',wissen:'Wissen',summary:'Zusammenfassung',update:'Projekt-Eintrag',habit:'Gewohnheit',activity:'Arbeitsstand',proposal:'Vorschlag',profile:'Profil',output:'Text',feedback:'Rückmeldung'}
+const TABS=[['all','Alle'],['mac','IRIS Mac'],['win','IRIS Windows'],['wsl','IRIS WSL'],['gaia','Gaia'],['ki','Lokale KI'],['theia','Theia']]
+const PATH={search:'POST /search',sync:'POST /sync',notes:'POST /notes',history:'POST /history',inbox:'GET /inbox',decide:'POST /inbox',planer:'GET /planer'}
+const MEAN={search:'Wissen suchen',sync:'abgleichen',notes:'Chats abgeben',history:'Verlauf abfragen',inbox:'Vorschläge holen',decide:'Entscheidung melden',planer:'Planer holen'}
+const STATE={accepted:'angenommen',rejected:'abgelehnt',done:'erledigt',open:'wieder geöffnet'}
+const n=(k,one,many)=>k===1?'1 '+one:num(k)+' '+many
+const names=(list,total=list.length,yes)=>[...list.map(e=>({k:KIND[e.kind]||'',t:e.title,yes})),...(total>list.length?[{k:`und ${num(total-list.length)} weitere`,t:''}]:[])]
+// Teile eines Gesprächs: [System, Name, Zusatz]
+const G=['Gaia','Schnittstelle'],DB=['Gaia','Datenbank'],EMB=['Lokale KI','Vergleichen','embeddinggemma'],QW=['Lokale KI','Auswählen','qwen3.5:4b']
+// Schritt: [von, nach, Satz, {code, list, back, bad}]
+function talk(r){
+ const d=r.detail,act=r.action==='inbox'&&d.key?'decide':r.action,theia=['inbox','decide','planer'].includes(act),[id,dev]=theia?['theia','Theia']:DEV[r.device]||['x',r.device]
+ const e={at:r.at,act,on:[id,'gaia'],id:'r'+r.id},code=PATH[act]
+ if(act==='search'){const hits=r.loaded||[],c=d.candidates;e.on.push('ki');e.title=`„${d.query}“`
+  e.sub=`${dev} sucht · ${d.filtered?(hits.length?n(hits.length,'Eintrag','Einträge')+' freigegeben':'nichts freigegeben'):'ohne Auswahl der KI'}`
+  e.parts=[[dev,'KI-Assistent'],[dev,'IRIS'],G,EMB,DB,QW]
+  e.steps=[[0,1,'Weißt du etwas dazu?',{list:[{t:d.query}]}],[1,2,'Such das bei allen Geräten',{code}],[2,3,'Mach die Frage vergleichbar'],[3,2,'Frage als Zahlen',{back:1}],[2,4,'Welche Einträge sind am ähnlichsten?'],[4,2,c!=null?n(c,'Eintrag','Einträge'):'höchstens 12 Einträge',{back:1}],[2,5,'Welche davon helfen wirklich?'],
+   d.filtered?[5,2,hits.length?`Freigegeben: ${hits.length}`+(c!=null?` von ${c}`:''):'Keiner hilft',{back:1,list:names(hits,hits.length,1)}]:[5,2,'Zu spät oder fehlgeschlagen, Gaia nimmt die 3 ähnlichsten',{back:1,bad:1}],
+   [2,1,hits.length?n(hits.length,'Eintrag','Einträge')+' mit vollem Text':'Nichts gefunden',{back:1,list:d.filtered?[]:names(hits)}],[1,0,d.filtered?'Das hilft dir':'Vielleicht hilft das, ungeprüft',{back:1}]]}
+ else if(act==='sync'){const it=(r.entries||[]).filter(x=>x.kind!=='activity'),states=(r.entries||[]).length-it.length,ms=it.filter(x=>x.ms!=null);e.routine=!it.length&&!d.refused;e.title=d.stored?`${dev} bringt ${n(d.stored,'Änderung','Änderungen')}`:`${dev} holt ${n(d.sent,'Änderung','Änderungen')}`
+  e.sub=it[0]?`${KIND[it[0].kind]}${it[0].title?': '+it[0].title:''}`:states?'nur der Arbeitsstand':'von anderen Geräten'
+  e.parts=[[dev,'Gedächtnis','~/.iris'],[dev,'Abgleich','alle 2 Minuten'],G,DB]
+  e.steps=[[0,1,d.stored+d.refused?n(d.stored+d.refused,'Änderung','Änderungen')+' hier':'Hier ist nichts neu'],[1,2,d.stored?'Das ist neu. Was hast du für mich?':'Was hast du für mich?',{code}]]
+  if(d.stored)e.steps.push([2,3,'Speichern',{list:[...names(it,d.stored-states),...(states?[{k:n(states,'Arbeitsstand','Arbeitsstände'),t:''}]:[])]}])
+  if(d.refused)e.steps.push([2,1,`${num(d.refused)} zurückgewiesen, inzwischen woanders geändert`,{back:1,bad:1}])
+  e.steps.push([3,2,d.sent?n(d.sent,'Änderung','Änderungen')+' seit dem letzten Mal'+(d.stored?', eigene mitgezählt':''):'Nichts Neues',{back:1}],[2,1,'Hier, dein neuer Stand',{back:1}],[1,0,'Übernehmen',{back:1}])
+  if(ms.length){e.parts.push(EMB);e.on.push('ki');e.steps.push([3,4,'Danach: durchsuchbar machen',{list:ms.map(x=>({k:KIND[x.kind],t:x.title,z:x.ms+' ms'}))}],[4,3,'Ab jetzt zu finden',{back:1}])}}
+ else if(act==='notes'){const it=r.entries||[];e.title=`${dev} gibt ${n(d.stored,'Chat','Chats')} ab`;e.sub=it[0]?.title||''
+  e.parts=[[dev,'Chat-Notizen'],[dev,'Abgleich'],G,DB];e.steps=[[0,1,n(d.stored,'neue oder geänderte Notiz','neue oder geänderte Notizen')],[1,2,'Das sind neue Chats',{code}],[2,3,'Speichern und zum Lesen vormerken',{list:names(it,d.stored)}],[2,1,'Angekommen',{back:1}]]}
+ else if(act==='history'){const span=[d.first&&'ab '+new Date(d.first).toLocaleDateString('de'),d.last&&'bis '+new Date(d.last).toLocaleDateString('de')].filter(Boolean).join(' ')||'alles'
+  e.title=`Was war ${d.project?'bei '+d.project:'los'}?`;e.sub=`${dev} fragt den Verlauf · ${n(d.events,'Ereignis','Ereignisse')}`
+  e.parts=[[dev,'KI-Assistent'],[dev,'IRIS'],G,DB];e.steps=[[0,1,e.title],[1,2,'Verlauf, '+span,{code}],[2,3,'Alle Versionen aus dieser Zeit'],[3,2,n(d.events,'Ereignis','Ereignisse'),{back:1}],[2,1,'Hier ist der Verlauf',{back:1}],[1,0,'So war es',{back:1}]]}
+ else if(act==='decide'){const t=r.target?.title||'Vorschlag';e.title=`${t}: ${STATE[d.state]||d.state}`;e.sub='Entscheidung in Theia';e.parts=[['Theia','Eingang'],G,DB]
+  e.steps=[[0,1,`Juan hat das ${STATE[d.state]||d.state}`,{code,list:[{t}]}],[1,2,d.state==='rejected'?'Als abgelehnt merken, auch als Wissen':'Neuen Stand merken'],[1,0,'Gespeichert',{back:1}]]
+  if(d.state==='accepted'&&['termin','kalender'].includes(r.target?.kind)){e.parts.unshift(['Mac','Kalender']);e.steps=e.steps.map(([a,b,...x])=>[a+1,b+1,...x]);e.steps.push([1,0,'Termin eintragen'])}}
+ else{const k=d.open??d.accepted;e.title=act==='inbox'?'Theia holt die Vorschläge':'Theia holt den Planer';e.sub=act==='inbox'?`${num(k)} offen`:`${num(k)} angenommen`;e.parts=[['Theia',act==='inbox'?'Eingang':'Planer'],G,DB]
+  e.steps=[[0,1,act==='inbox'?'Was ist offen?':'Was habe ich angenommen?',{code}],[1,2,'Nachsehen'],[2,1,e.sub,{back:1}],[1,0,k?e.sub:'Nichts, also bleibt die Liste leer',{back:1}]]}
+ return e}
+const WHY={old_chat:'Chat ist älter als 30 Tage',nothing_open:'nichts mehr offen',model_found_nothing:'die KI fand nichts',not_from_open:'stand nicht unter „Offen“',unclear:'zu unklar',neither_his_nor_a_plan:'weder deine Aufgabe noch ein klarer Plan',duplicate:'doppelt',over_limit:'zu viele',already_decided:'schon entschieden'}
+function own(r){const d=r.detail,sec=(r.ms/1000).toLocaleString('de',{maximumFractionDigits:1})+' s',e={at:r.at,on:['gaia','ki'],act:r.step,id:'o'+r.id},Q=['Lokale KI','Lesen',r.model||'nicht gebraucht'],W=['Gaia','Arbeiter'],fail=r.ok?null:[2,0,'Fehlgeschlagen: '+d.error,{back:1,bad:1}]
+ e.parts=[W,DB,Q]
+ if(r.step==='group'){e.title='Gaia ordnet Vorschläge nach Themen';e.sub=`${d.items} verglichen · ${d.changed.length} geändert`;e.steps=[[0,1,'Welche Vorschläge gibt es?'],[1,0,n(d.items,'Vorschlag','Vorschläge'),{back:1}],[0,2,'Was gehört zusammen?'],fail||[2,0,'Themen genannt, '+sec,{back:1}],[0,1,d.changed.length?n(d.changed.length,'Thema','Themen')+' geändert':'Nichts zu ändern']]}
+ else if(r.step==='scan'){const no=(d.reasons||[]).map(x=>({t:WHY[x]||x}));e.title=`Gaia liest „${r.title||'Chat'}“`;e.sub=r.ok?n(d.proposals.length,'Vorschlag','Vorschläge')+' freigegeben':'fehlgeschlagen'
+  e.steps=[[1,0,'Dieser Chat ist neu',{list:[{t:r.title}]}]];if(d.asked)e.steps.push([0,2,'Ist hier noch etwas offen?'],fail||[2,0,'Antwort nach '+sec,{back:1}]);if(no.length)e.steps.push([0,0,'Aussortiert',{list:no}]);if(r.ok)e.steps.push([0,1,d.proposals.length?'Freigegeben für Theia':'Kein Vorschlag für Theia',{list:(r.made||[]).map(t=>({t,yes:1}))}])}
+ else{e.title=r.step==='expire'?'Alter Vorschlag läuft ab':'Durchsuchbar machen fehlgeschlagen';e.sub=r.title||'';e.steps=[[0,1,e.title,{bad:!r.ok,list:r.title?[{t:r.title}]:[]}]]}
+ return e}
+const before=(b,i)=>({at:b.at,on:['gaia','ki'],act:'before',id:'b'+i,title:`Gaia liest „${b.title}“`,sub:n(b.made.length,'Vorschlag','Vorschläge')+' freigegeben',note:'Vor dem Protokoll: nur das Ergebnis ist bekannt, nicht Dauer und Gründe.',parts:[['Gaia','Arbeiter'],DB,['Lokale KI','Lesen','qwen3.5:4b']],steps:[[1,0,'Dieser Chat ist neu',{list:[{t:b.title}]}],[0,2,'Ist hier noch etwas offen?'],[2,0,'Antwort',{back:1}],[0,1,'Freigegeben für Theia',{list:b.made.map(t=>({t,yes:1}))}]]})
+const L=window.LIVE||(typeof LIVE!=='undefined'?LIVE:null)
+const all=L?[...L.requests.map(talk),...(L.runs||[]).map(own),...(L.before||[]).map(before)].sort((a,b)=>new Date(b.at)-new Date(a.at)):[]
+let routine=false,[tab,act,pick]=location.hash.slice(1).split('/');tab||='all'
 function draw(){
- let[a,b,c]=route();if(!S[a])a='';const s=S[a];b=s.st?(s.st[b]?b:s.first):''
- $('crumb').innerHTML=a?`<a href="#/">Systeme</a> <span class="mute">/</span> <b>${s.name}</b>`:'<b>Systeme</b>'
- $('now').innerHTML=dot(s.now[0])+s.now[1]
- tree.className=a?'':'over';tree.style.cssText=`grid-template-columns:repeat(${s.cols.length},${s.w}px);min-width:${s.cols.length*(s.w+24)}px;min-height:${s.h}px;padding-bottom:${s.low||0}px`
- tree.innerHTML='<svg aria-hidden="true"></svg>'+s.cols.map(k=>`<div class="col">${k.map(([i,n,t,z,to])=>`<button class="node ${to&&a?'to':''} ${i===b?'sel':''}" data-n="${i}" data-go="${to?'#/'+to:`#/${a}/${i}`}"><b>${z||!a?dot(z):''}${n}</b><small>${t}</small></button>`).join('')}</div>`).join('')
- const o=tree.getBoundingClientRect(),r=i=>tree.querySelector(`[data-n=${i}]`).getBoundingClientRect()
- tree.firstChild.innerHTML=s.edges.split(',').map(e=>{const[f,g]=e.split(' '),p=r(f),q=r(g),x=p.right-o.left,y=p.top+p.height/2-o.top,u=q.left-o.left,v=q.top+q.height/2-o.top,m=(x+u)/2,at=i=>s.cols.findIndex(k=>k.some(n=>n[0]===i)),h=o.height-8,l=p.left+p.width/2-o.left,t=q.left+q.width/2-o.left,y2=p.bottom-o.top,v2=q.bottom-o.top;
-  // Führt die Linie an einer Spalte vorbei, läuft sie unter den Stationen entlang
-  const d=at(g)-at(f)>1?`M${l} ${y2}V${h-8}q0 8 8 8H${t-8}q8 0 8 -8V${v2}`:`M${x} ${y}C${m} ${y} ${m} ${v} ${u} ${v}`;return `<path class="${f===b||g===b?'on':''}" d="${d}"/>`}).join('')
- const B=$('below');B.className='below'+(a?'':' one')
- if(!a){B.innerHTML=`<section class="box"><div><h2>Ist alles angekommen?</h2></div>${s.check.map(([i,t,z,d])=>`<button class="row" data-go="#/${i}"><span>${dot(d)}${t}</span><small>${z}</small></button>`).join('')}</section>`;return}
- const st=s.st[b],name=s.cols.flat().find(n=>n[0]===b)[1],kind=st.kinds&&st.kinds[c]
- const list=kind?kind[2]:st.items,sel=list&&list[item]
- const rows=list?list.map(([t,z,d,,e],i)=>`<button class="row ${i===item?'sel':''} ${e?'bad':''}" data-i="${i}"><span>${t}</span><small>${z}</small><small>${d}</small></button>`).join('')||'<div class="row mute">Noch nichts</div>'
-  :Object.entries(st.kinds).map(([k,[n,z]])=>`<button class="row" data-go="#/${a}/${b}/${k}"><span>${n}</span><small>${z}</small></button>`).join('')
- B.innerHTML=`<section class="box"><div><h2>${kind?`<a href="#/${a}/${b}">${name}</a> <span class="mute">/</span> ${kind[0]}`:name}</h2><small>${list?'zuletzt':'Einträge'}</small></div>${rows}</section>
- <section class="box"><div><h2>${sel?sel[0]:'Stand'}</h2>${sel?'<button data-i="-1" class="mute">Schließen</button>':''}</div>${sel?`<ol>${sel[3].map(([t,d])=>`<li class="step"><b>${t}</b><small>${d||''}</small></li>`).join('')}</ol>`:st.facts.map(([k,v])=>`<div class="row"><span class="mute">${k}</span><span>${v}</span></div>`).join('')}</section>`}
-document.onclick=e=>{const g=e.target.closest('[data-go]'),i=e.target.closest('[data-i]');if(g)location.hash=g.dataset.go;else if(i){item=+i.dataset.i===item?-1:+i.dataset.i;draw()}}
-addEventListener('hashchange',()=>{item=-1;draw()});addEventListener('resize',draw)
-const q=new URLSearchParams(location.search).get('i');if(q)item=+q
+ $('tabs').innerHTML=TABS.map(([i,t])=>`<button data-tab="${i}" class="${i===tab?'on':''}">${t}</button>`).join('')+`<small>${L?'Stand '+time(L.at):''}</small>`
+ if(!L){$('view').innerHTML='<h1>Noch keine Daten</h1><p class="mute">Im Projektordner einmal <code>python3 snapshot.py</code> ausführen.</p>';return}
+ const ends={};for(const e of L.endpoints){const a=e.action==='inbox'&&e.decision?'decide':e.action,t=['inbox','decide','planer'].includes(a)?'theia':DEV[e.device]?.[0]
+  if(tab==='all'||tab==='gaia'||t===tab||(tab==='ki'&&a==='search')){const x=ends[a]??={n:0,last:''};x.n+=e.n;if(e.last>x.last)x.last=e.last}}
+ const mine=all.filter(e=>tab==='all'||e.on.includes(tab)),fits=mine.filter(e=>!act||e.act===act),quiet=fits.filter(e=>e.routine).length,seen=fits.filter(e=>routine||!e.routine||e.id===pick),e=seen.find(x=>x.id===pick)||seen[0]
+ $('list').innerHTML=`<h2>${tab==='ki'?'Gebraucht für':tab==='gaia'||tab==='all'?'Gefragt wurde':'Fragt Gaia über'}</h2>`+Object.entries(ends).sort((a,b)=>b[1].last>a[1].last?1:-1).map(([a,x])=>`<button class="ep ${a===act?'on':''}" data-act="${a}"><span><code>${PATH[a]}</code> <small>${MEAN[a]}</small></span><small>${num(x.n)}×</small></button>`).join('')
+  +`<h2>${act?'Nur '+(PATH[act]||'gelesene Chats'):'Zuletzt'}</h2>`+(seen.map(x=>`<button class="ev ${x===e?'on':''}" data-id="${x.id}"><span>${esc(x.title)}</span><small>${time(x.at)}</small><small>${esc(x.sub)}</small></button>`).join('')||'<h2>Nichts Besonderes</h2>')+(quiet?`<button class="ev mute" data-quiet="1">${routine?'Routine ausblenden':n(quiet,'Routine-Abgleich','Routine-Abgleiche')+' zeigen'}</button>`:'')
+ if(!e){$('view').innerHTML='';return}
+ const N=e.parts.length,at=i=>(i+.5)/N*100,cols=`grid-template-columns:repeat(${N},minmax(0,1fr))`,groups=[]
+ for(const p of e.parts){const g=groups.at(-1);g&&g[0]===p[0]?g[1]++:groups.push([p[0],1])}
+ $('view').innerHTML=`<h1>${esc(e.title)}</h1><span class="mute">${esc(e.sub)}, ${time(e.at)}</span>${e.note?`<div class="mute">${e.note}</div>`:''}
+ <div id="seq">${e.parts.map((_,i)=>`<div class="life" style="left:${at(i)}%"></div>`).join('')}
+ <div class="heads" style="${cols}">${groups.map(([g,k])=>`<div class="sys" style="grid-column:span ${k}">${esc(g)}</div>`).join('')}${e.parts.map(p=>`<div class="part">${esc(p[1])}<small>${esc(p[2]||'')||'&nbsp;'}</small></div>`).join('')}</div>
+ ${e.steps.map(([a,b,t,o={}])=>{const l=Math.min(a,b),r=Math.max(a,b),right=at(l)>45
+  return `<div class="step"><div class="say ${o.bad?'bad':''}" style="${right?`margin-left:auto;margin-right:${100-at(r)}%`:`margin-left:${at(l)}%`}">${esc(t)}${o.code?` <code class="mute">${o.code}</code>`:''}${o.list?.length?`<ul>${o.list.map(x=>`<li class="${x.yes?'yes':''}">${x.k?esc(x.k)+' ':''}<b>${esc(x.t)}</b>${x.z?' '+x.z:''}</li>`).join('')}</ul>`:''}</div>
+  <div class="arrow ${o.back?'back':''} ${b<a?'left':''}">${a===b?`<span class="self" style="left:${at(a)}%"></span>`:`<i style="left:${at(l)}%;width:${at(r)-at(l)}%"></i>`}</div></div>`}).join('')}</div>`}
+const go=()=>{history.replaceState(null,'',`#${tab}/${act||''}/${pick||''}`);draw()}
+document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,top=$('list').scrollTop
+ if(d.tab){tab=d.tab;act=pick=''}else if(d.act){act=act===d.act?'':d.act;pick=''}else if(d.quiet)routine=!routine;else pick=d.id
+ go();$('list').scrollTop=d.id||d.quiet?top:0;$('view').scrollTop=0}
 draw()
 </script>
 </body>
