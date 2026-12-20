@@ -7,7 +7,7 @@ python3 snapshot.py     # holt den aktuellen Stand von Mac, Windows, WSL und Gai
 open mockup/index.html
 ```
 
-- **Wo liegt was:** Claude Desktop ist ein eigener Nutzer mit eigener Platte, weil seine Chats im Konto liegen und nicht auf dem Mac. Karte der Geräte mit allem, was darauf liegt, und ob die Kopien gleich sind. Fährt man über einen Bereich, laufen Pfeile dorthin, wohin er Daten schickt. Daneben steht, was der Bereich ist, mit einem echten Beispiel (`ABOUT`). Ein Klick zeigt die Einträge, ein Eintrag zeigt seine Orte.
+- **Wo liegt was:** Claude Desktop ist ein eigener Nutzer mit eigener Platte, weil seine Chats im Konto liegen und nicht auf dem Mac. Seine Linie geht vereinfacht direkt zu den Chats in Gaia. Tatsächlich lädt der Mac die Notizen über den Eingang hoch. Karte der Geräte mit allem, was darauf liegt, und ob die Kopien gleich sind. Fährt man über einen Bereich, laufen Pfeile dorthin, wohin er Daten schickt. Ein Klick zeigt die Einträge, ein Eintrag zeigt seine Orte.
 - **Wie hängt es zusammen:** Arten von Einträgen und ihre Beziehungen.
 - **Wer fragt wen:** jede Anfrage Schritt für Schritt.
 
