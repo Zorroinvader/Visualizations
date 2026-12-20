@@ -7,6 +7,7 @@ python3 snapshot.py     # holt den aktuellen Stand von Mac, Windows, WSL und Gai
 open mockup/index.html
 ```
 
+- **So läuft es:** zeigt von selbst in Schleife, was geschieht, wenn man Claude etwas fragt, IRIS sich etwas merkt oder ein Chat ausgewertet wird.
 - **Wo liegt was:** Karte der Geräte mit allem, was darauf liegt, und ob die Kopien gleich sind. Ein Klick zeigt die Einträge, ein Eintrag zeigt seine Orte.
 - **Wie hängt es zusammen:** Arten von Einträgen und ihre Beziehungen.
 - **Wer fragt wen:** jede Anfrage Schritt für Schritt.
@@ -16,4 +17,4 @@ open mockup/index.html
 ## Gut zu wissen
 - In PostgreSQL liegen alle Inhalte in **einer** Tabelle `record`. Die Ansicht teilt sie nach `kind` auf.
 - „Gleich wie Gaia“ vergleicht die Versionsnummer jedes Eintrags aus dem letzten Abgleich (`places.py`). Was danach auf dem Gerät geändert wurde, zählt erst beim nächsten Abgleich.
-- Die Pfeile der Karte stehen im Programmcode und werden nicht gemessen.
+- Die Abläufe und Pfeile folgen dem Programmcode (`src/server.py`, `src/sync/client.py`, `src/gaia/`) und werden nicht gemessen. Ändert sich dort die Reihenfolge, muss `FLOW` in `mockup/index.html` mit.
