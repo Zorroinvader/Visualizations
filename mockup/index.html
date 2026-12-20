@@ -23,7 +23,7 @@ text{fill:var(--mute);font-size:12px;paint-order:stroke;stroke:var(--under,var(-
 .dim path:not([class*=" h"]){opacity:.25}.dim .card:not(.near){opacity:.35}
 .zone{position:absolute;border:1px solid var(--line);border-radius:10px;background:var(--sub)}.zone>b{position:absolute;left:16px;top:10px;font-size:14px}.zone>b small{font-weight:400;margin-left:8px}
 .zone.in{background:var(--bg)}
-.card{position:absolute;display:block;width:212px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;transition:opacity .15s;z-index:1}.zones .card{width:228px}
+.card{position:absolute;display:block;width:212px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;transition:opacity .15s;z-index:1}.zones .card{width:228px}.zones .card[data-c=door]{width:124px}.zones .card:is([data-c=chat],[data-c=m-gaia],[data-c=ki],[data-c=chunk],[data-c=proposal],[data-c=wissen],[data-c=log]){width:194px}
 .card:hover{border-color:var(--mute)}.card.here{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
 .card>b,.card>button.h{display:flex;justify-content:space-between;width:100%;padding:7px 12px;border-bottom:1px solid var(--soft);font-weight:600}.card>b small,.card .h small{font-weight:400}
 .card span,.card .row{display:flex;justify-content:space-between;width:100%;padding:3px 12px;font-size:12px}.card .row:hover,.card .h:hover{background:var(--sub)}.card .row.on,.card .h.on{color:var(--blue)}
@@ -108,47 +108,50 @@ const url=(v,tt,k)=>`#/${v}${tt?'/'+tt:''}${k?'/'+encodeURIComponent(k):''}`
 let view,t,key,q='',max=60
 function read(){[view='orte',t='',key='']=location.hash.slice(2).split('/').map(decodeURIComponent);if(view!=='schema')view='orte';if(!T[t])t=key=''}
 // ── Orte: welche Daten auf welchem Gerät liegen ──
-const PL=D&&D.places,MEM=['update','summary','habit','activity','profile','feedback'],DEVS={mac:'MacBook',win:'Windows',wsl:'WSL'}
+const PL=D&&D.places,MEM=['update','summary','habit','activity','profile','feedback'],DEVS={mac:'MacBook',win:'Windows',wsl:'WSL-Server'}
 const seq={};if(D)for(const r of D.records)(seq[r.kind]??={})[r.key]=r.seq
 const kb=n=>n>1e6?num(Math.round(n/1e5)/10)+' MB':num(Math.round(n/1e3))+' KB'
 // Einträge, bei denen Gerät und Gaia nicht denselben Stand haben
 const late=d=>MEM.reduce((n,k)=>{const a=PL[d].agreed[k]||{},b=seq[k]||{};return n+new Set([...Object.keys(a),...Object.keys(b)].filter(x=>a[x]!==b[x])).size},0)
 const noteIds=new Set(PL?.mac.notes?.ids)
 // Orte eines Eintrags: [Karte, Name]
-function lies(k,id){const o=[];if(MEM.includes(k)){for(const d in DEVS)if(PL[d].agreed[k]?.[id]!=null)o.push(['m-'+d,DEVS[d]+', '+PL[d].path+(PL[d].agreed[k][id]===seq[k]?.[id]?'':' (älterer Stand)')]);o.push(['m-gaia','Gaia'])}
+function lies(k,id){const o=[];if(MEM.includes(k)){for(const d in DEVS)if(PL[d].agreed[k]?.[id]!=null)o.push(['m-'+d,DEVS[d]+', '+PL[d].path+(PL[d].agreed[k][id]===seq[k]?.[id]?'':' (älterer Stand)')]);o.push(['m-gaia','Gaia, gemeinsamer Stand'])}
  else if(k==='chat'){if(noteIds.has(id))o.push(['notes','MacBook, Original']);o.push(['chat','Gaia, Kopie'])}else o.push([SYS.includes(k)&&k!=='chunk'?'log':k,'Gaia, nur dort']);return o}
 const line=(k,n,s='')=>`<button class="row ${k===t?'on':''}" data-go="${url('orte',k)}">${n}<small>${num(s||R[k].length)}</small></button>`
-const mem=(id,title,x,y)=>{const g=id==='gaia',n=g?0:late(id);return `<div class="card" data-c="m-${id}" style="left:${x}px;top:${y}px"><b>${title}</b>${MEM.map(k=>line(k,T[k][0],g?R[k].length:Object.keys(PL[id].agreed[k]||{}).length)).join('')}<p class="${g?'':n?'late':'ok'}">${g?'gemeinsamer Stand aller Geräte':n?`${num(n)} noch nicht abgeglichen`:'gleich wie Gaia'}</p></div>`}
+const mem=(id,title,x,y)=>{const g=id==='gaia',n=g?0:late(id);return `<div class="card" data-c="m-${id}" style="left:${x}px;top:${y}px"><b>${title}</b>${MEM.map(k=>line(k,T[k][0],g?R[k].length:Object.keys(PL[id].agreed[k]||{}).length)).join('')}<p class="${g?'':n?'late':'ok'}">${g?'gemeinsamer Stand':n?`${num(n)} noch nicht abgeglichen`:'gleich wie Gaia'}</p></div>`}
 const one=(k,x,y,note)=>`<div class="card" data-c="${k}" style="left:${x}px;top:${y}px"><button class="h ${k===t?'on':''}" data-go="${url('orte',k)}">${T[k][0]}<small>${num(R[k].length)}</small></button><p>${note}</p></div>`
 const box=(c,x,y,h,p,cl='')=>`<div class="card ${cl}" data-c="${c}" style="left:${x}px;top:${y}px"><b>${h}</b><p>${p}</p></div>`
 function orte(){const extra=R.chat.filter(r=>!noteIds.has(r._k)).length
- return `<div class="er" id="er"><div class="map zones" style="width:1230px;height:850px"><svg aria-hidden="true" style="z-index:1"></svg>
- <div class="zone" style="left:0;top:0;width:260px;height:810px"><b>MacBook</b></div>
- <div class="zone" style="left:330px;top:0;width:900px;height:810px"><b>Windows-PC</b></div>
- <div class="zone in" style="left:346px;top:40px;width:868px;height:500px"><b>Gaia<small>Datenbank, ${kb(D.size)}</small></b></div>
- ${box('theia',16,52,'Theia','zeigt offene Vorschläge, speichert sie nicht','sys')}
+ return `<div class="er" id="er"><div class="map zones" style="width:1230px;height:880px"><svg aria-hidden="true" style="z-index:1"></svg>
+ <div class="zone" style="left:0;top:0;width:260px;height:478px"><b>MacBook</b></div>
+ <div class="zone" style="left:0;top:500px;width:260px;height:340px"><b>Windows</b></div>
+ <div class="zone" style="left:330px;top:0;width:900px;height:840px"><b>WSL-Server<small>läuft auf dem Windows-PC</small></b></div>
+ <div class="zone in" style="left:346px;top:40px;width:868px;height:510px"><b>Gaia<small>Datenbank, ${kb(D.size)}</small></b></div>
+ ${box('theia',16,44,'Theia','zeigt Vorschläge, speichert sie nicht','sys')}
  <div class="card" data-c="notes" style="left:16px;top:150px"><button class="h ${t==='chat'?'on':''}" data-go="${url('orte','chat')}">Chat-Notizen<small>${num(PL.mac.notes.n)}</small></button><p>Original, ${kb(PL.mac.notes.size)}</p></div>
- ${mem('mac','IRIS-Gedächtnis',16,290)}
- ${one('chat',366,150,extra?`Kopie, ${num(extra)} davon nicht mehr auf dem Mac`:'Kopie vom Mac')}
- ${mem('gaia','IRIS-Gedächtnis',366,290)}
- ${box('ki',666,150,'Lokale KI',PL.models.map(m=>`${esc(m.name)}, ${m.size}`).join('<br>'),'sys')}
- ${one('chunk',666,330,'nur hier, aus den anderen gebaut')}
- ${one('proposal',966,150,'nur hier')}
- ${one('wissen',966,270,'nur hier')}
- <div class="card" data-c="log" style="left:966px;top:400px"><b>Protokoll</b>${['access_log','run_log','device'].map(k=>line(k,T[k][0])).join('')}</div>
- ${mem('win','IRIS auf Windows',366,580)}${mem('wsl','IRIS in WSL',666,580)}
- ${box('backup',966,580,'Sicherung',`Platte D:, verschlüsselt<br>zuletzt ${time(PL.backup)}<br>Neue, wenn die letzte über 7 Tage alt ist`)}
+ ${mem('mac','IRIS',16,250)}
+ ${mem('win','IRIS',16,540)}
+ ${box('backup',16,760,'Platte D:',`Sicherung, zuletzt ${time(PL.backup)}`)}
+ <div class="card sys door" data-c="door" style="left:366px;top:84px;height:440px"><b>Eingang</b><p>Hier fragen alle Geräte an.<br><br>Jedes hat seinen eigenen Schlüssel.</p></div>
+ ${one('chat',530,130,extra?`Kopie, ${num(extra)} nicht mehr auf dem Mac`:'Kopie vom Mac')}
+ ${mem('gaia','Gedächtnis',530,290)}
+ ${box('ki',764,130,'Lokale KI',PL.models.map(m=>esc(m.name)).join('<br>'),'sys')}
+ ${one('chunk',764,330,'nur in Gaia')}
+ ${one('proposal',998,130,'nur in Gaia')}
+ ${one('wissen',998,250,'nur in Gaia')}
+ <div class="card" data-c="log" style="left:998px;top:400px"><b>Protokoll</b>${['access_log','run_log','device'].map(k=>line(k,T[k][0])).join('')}</div>
+ ${mem('wsl','IRIS',366,604)}
  <div class="key"><span><i style="border-color:var(--green)"></i>schreibt</span><span><i style="border-color:var(--violet)"></i>liest</span><span><i style="border-color:var(--blue)"></i>hält gleich</span></div></div></div>`}
 // Verbindung: [von, nach, Art, Beschriftung, Form]
-const WAY=[['notes','chat','w','neue Chats'],['m-mac','m-gaia','k','alle 2 min'],['m-gaia','m-win','k','','v'],['m-gaia','m-wsl','k','','v'],['chat','ki','r'],['ki','proposal','w'],['ki','wissen','w'],['chat','chunk','w'],['m-gaia','chunk','w'],['wissen','chunk','w','','l'],['proposal','theia','r','offene Vorschläge','top']]
+const WAY=[['theia','door','r','Vorschläge'],['notes','door','w','neue Chats'],['m-mac','door','k','alle 2 min'],['m-win','door','k','alle 2 min'],['m-wsl','door','k','alle 2 min','v'],['door','chat','w'],['door','m-gaia','k'],['chat','ki','r'],['ki','proposal','w'],['ki','wissen','w'],['chat','chunk','w'],['m-gaia','chunk','w'],['wissen','chunk','w','','l'],['proposal','door','r','','top']]
 function ways(){const m=$('er').firstElementChild,c=k=>m.querySelector(`[data-c="${k}"]`),here=new Set(t?(key?lies(t,key):R[t].length?[[MEM.includes(t)?'m-gaia':SYS.includes(t)&&t!=='chunk'?'log':t]]:[]).map(x=>x[0]):[])
  if(t&&!key&&MEM.includes(t))for(const d in DEVS)here.add('m-'+d);if(t==='chat'&&!key)here.add('notes')
  m.querySelectorAll('.card').forEach(x=>x.classList.toggle('here',here.has(x.dataset.c)))
  const draw=h=>{m.classList.toggle('dim',!!h);const near=new Set([h]);m.querySelector('svg').innerHTML=WAY.map(([a,b,s,label,form])=>{const p=c(a),z=c(b),on=!h||a===h||b===h;if(on){near.add(a);near.add(b)}
-  const X=e=>e.offsetLeft,Y=e=>e.offsetTop,W=e=>e.offsetWidth,H=e=>e.offsetHeight,y=Y(p)+Math.min(40,H(p)/2),v=Y(z)+Math.min(40,H(z)/2);let d,tx,ty
-  if(form==='v'){const x=X(p)+W(p)/2,u=X(z)+W(z)/2,y1=Y(p)+H(p),v1=Y(z),k=(y1+v1)/2;d=`M${x} ${y1}C${x} ${k} ${u} ${k} ${u} ${v1}`}
+  const X=e=>e.offsetLeft,Y=e=>e.offsetTop,W=e=>e.offsetWidth,H=e=>e.offsetHeight,mid=e=>Y(e)+Math.min(40,H(e)/2),clamp=(e,w)=>Math.max(Y(e)+14,Math.min(Y(e)+H(e)-14,w)),y=a==='door'?clamp(p,mid(z)):mid(p),v=b==='door'?clamp(z,mid(p)):mid(z);let d,tx,ty
+  if(form==='v'){const x=X(z)+W(z)/2;d=`M${x} ${Y(p)}V${Y(z)+H(z)}`;tx=x+44;ty=Y(p)-22}
   else if(form==='l')d=`M${X(p)} ${y}C${(X(p)+X(z)+W(z))/2} ${y} ${(X(p)+X(z)+W(z))/2} ${v} ${X(z)+W(z)} ${v}`
-  else if(form==='top'){const x=X(p)+W(p)/2,yy=Y(z)+H(z)/2+10;d=`M${x} ${Y(p)}V${yy+8}q0 -8 -8 -8H${X(z)+W(z)}`;tx=700;ty=yy+4}
+  else if(form==='top'){const x=X(p)+W(p)/2,yy=Y(z)+16;d=`M${x} ${Y(p)}V${yy+8}q0 -8 -8 -8H${X(z)+W(z)}`}
   else{const x=X(p)+W(p),k=(x+X(z))/2;d=`M${x} ${y}C${k} ${y} ${k} ${v} ${X(z)} ${v}`;tx=k;ty=(y+v)/2-8}
   return `<path class="${on?'h'+s:' '}" d="${d}" ${on?'':'style="opacity:.2"'}/>${label&&on?`<text x="${tx}" y="${ty}" text-anchor="middle">${label}</text>`:''}`}).join('');m.querySelectorAll('.card').forEach(x=>x.classList.toggle('near',near.has(x.dataset.c)))}
  draw('');m.onmouseover=e=>draw(e.target.closest('.card')?.dataset.c||'');m.onmouseleave=()=>draw('')}
