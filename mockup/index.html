@@ -3,49 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gaia Datenbank</title>
+<title>Wo liegt was</title>
 <style>
 :root{color-scheme:light dark;
  --bg:light-dark(#fff,#0d1117);--sub:light-dark(#f6f8fa,#151b23);--line:light-dark(#d1d9e0,#3d444d);--soft:light-dark(#e6eaef,#262c36);
  --text:light-dark(#1f2328,#f0f6fc);--mute:light-dark(#59636e,#9198a1);--blue:light-dark(#0969da,#4493f8);--green:light-dark(#1a7f37,#3fb950);--violet:light-dark(#8250df,#ab7df8)}
 *{box-sizing:border-box}
-body{margin:0;height:100vh;display:grid;grid-template:48px minmax(0,1fr)/240px minmax(0,1fr);background:var(--bg);color:var(--text);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;height:100vh;display:grid;grid-template-rows:48px minmax(0,1fr);background:var(--bg);color:var(--text);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;text-align:left;cursor:pointer}
 a{color:var(--blue);text-decoration:none}:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 small,.mute{color:var(--mute)}small{font-size:12px}code{font:12px ui-monospace,Menlo,monospace}
-header{grid-column:1/-1;display:flex;align-items:center;gap:24px;padding:0 20px;background:var(--sub);border-bottom:1px solid var(--line)}
-header b{font-size:14px;width:196px}header button,header a{color:var(--mute);line-height:46px;border-bottom:2px solid transparent}
+header{display:flex;align-items:center;gap:24px;padding:0 24px;background:var(--sub);border-bottom:1px solid var(--line)}
+header button,header a{color:var(--mute);line-height:46px;border-bottom:2px solid transparent;white-space:nowrap}
 header .on{color:var(--text);font-weight:600;border-color:var(--blue)}header small{margin-left:auto}
-aside{border-right:1px solid var(--line);overflow:auto;padding:8px 0 24px}
-aside h2{font-size:12px;font-weight:400;color:var(--mute);margin:16px 20px 4px}
-aside button{display:flex;justify-content:space-between;width:100%;padding:5px 20px}aside button:hover{background:var(--sub)}
-aside .on{background:var(--sub);box-shadow:inset 2px 0 var(--blue);font-weight:600}
-main{display:flex;min-width:0;min-height:0}.mid{flex:1;min-width:0;display:flex;flex-direction:column}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:12px 20px;border-bottom:1px solid var(--line)}
-.bar h1{font-size:16px;margin:0}.bar input{margin-left:auto;width:240px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
-.flow{flex-basis:100%;color:var(--mute)}.flow b{color:var(--text);font-weight:400}.w{color:var(--green)}.r{color:var(--violet)}
-.grid{overflow:auto;flex:1}table{border-collapse:separate;border-spacing:0;min-width:100%}
-th,td{padding:7px 14px;border-bottom:1px solid var(--soft);border-right:1px solid var(--soft);white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis;text-align:left}
-th{position:sticky;top:0;background:var(--sub);border-bottom-color:var(--line);font-weight:600;cursor:pointer;z-index:1}th small{font-weight:400;display:block;font-family:ui-monospace,Menlo,monospace;font-size:11px}
-tr{cursor:pointer}tbody tr:hover td{background:var(--sub)}tr.on td{background:color-mix(in srgb,var(--blue) 14%,var(--bg))!important}
-.more{padding:12px 20px;color:var(--blue)}
-.side{width:400px;border-left:1px solid var(--line);overflow:auto;padding:16px 20px 40px}
-.side h1{font-size:16px;margin:0;line-height:1.35}.side h2{font-size:13px;margin:24px 0 6px}.side .x{float:right;color:var(--mute);font-size:18px;line-height:1}
-.f{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--soft)}.f div{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
-.l{display:block;width:100%;padding:6px 0;border-bottom:1px solid var(--soft)}button.l:hover span{text-decoration:underline}.l span{color:var(--blue)}.l small{display:block}
-.er{flex:1;overflow:auto;position:relative}.er>div{position:relative;width:1220px;height:800px;margin:0 auto}
-.er svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-path{fill:none;stroke:var(--line);stroke-width:1.5}path.d{stroke-dasharray:5 4}path.hw{stroke:var(--green)}path.hr{stroke:var(--violet)}path.hk{stroke:var(--blue)}.dim path:not([class*=" h"]){opacity:.25}
-.card{position:absolute;width:212px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;transition:opacity .15s}.card:hover{border-color:var(--blue)}
-.card>b{display:flex;justify-content:space-between;padding:7px 12px;background:var(--sub);border-bottom:1px solid var(--line)}.card>b small{font-weight:400}
-.card span{display:flex;justify-content:space-between;padding:3px 12px;font-size:12px}.card.sys{border-style:dashed}.card.sys>b{background:none}
-.dim .card:not(.near){opacity:.3}.key{position:sticky;left:0;bottom:0;padding:10px 20px;background:var(--bg);border-top:1px solid var(--line);color:var(--mute);display:flex;gap:24px}
-.key i{display:inline-block;width:22px;border-top:2px solid var(--line);vertical-align:middle;margin-right:8px}
-@media(max-width:900px){body{grid-template-columns:150px minmax(0,1fr)}header b{width:auto}.side{position:fixed;inset:48px 0 0 auto;width:min(400px,100%);background:var(--bg);z-index:5}.bar input{width:100%;margin:0}}
+main{display:flex;min-height:0;min-width:0}.er{flex:1;min-width:0;overflow:auto;padding:24px}
+.map{position:relative;transform-origin:0 0}.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+path{fill:none;stroke:var(--line);stroke-width:1.5}path.d{stroke-dasharray:5 4}path.hw{stroke:var(--green)}path.hr{stroke:var(--violet)}path.hk{stroke:var(--blue)}
+text{fill:var(--mute);font-size:12px;paint-order:stroke;stroke:var(--under,var(--bg));stroke-width:5px;stroke-linejoin:round}
+.dim path:not([class*=" h"]){opacity:.25}.dim .card:not(.near){opacity:.35}
+.zone{position:absolute;border:1px solid var(--line);border-radius:10px;background:var(--sub)}.zone>b{position:absolute;left:16px;top:10px;font-size:14px}.zone>b small{font-weight:400;margin-left:8px}
+.zone.in{background:var(--bg)}
+.card{position:absolute;display:block;width:212px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;transition:opacity .15s;z-index:1}.zones .card{width:228px}
+.card:hover{border-color:var(--mute)}.card.here{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.card>b,.card>button.h{display:flex;justify-content:space-between;width:100%;padding:7px 12px;border-bottom:1px solid var(--soft);font-weight:600}.card>b small,.card .h small{font-weight:400}
+.card span,.card .row{display:flex;justify-content:space-between;width:100%;padding:3px 12px;font-size:12px}.card .row:hover,.card .h:hover{background:var(--sub)}.card .row.on,.card .h.on{color:var(--blue)}
+.card.sys{border-style:dashed}.card p{margin:0;padding:5px 12px;font-size:12px;color:var(--mute);line-height:1.4}.ok{color:var(--green)!important}.late{color:light-dark(#9a6700,#d29922)!important}
+.key{position:absolute;left:0;bottom:0;color:var(--mute);display:flex;gap:24px}.key i{display:inline-block;width:22px;border-top:2px solid var(--line);vertical-align:middle;margin-right:8px}
+.side{width:400px;flex:none;border-left:1px solid var(--line);overflow:auto;padding:20px 24px 40px}
+.side h1{font-size:18px;margin:0;line-height:1.35}.side h2{font-size:13px;margin:24px 0 4px}.side .x{float:right;color:var(--mute);font-size:20px;line-height:1}
+.side input{width:100%;margin:16px 0 8px;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.f{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;padding:5px 0}.f div{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto}
+.l{display:block;width:100%;padding:8px 0}.l span{display:block}.l:hover span{color:var(--blue)}.l small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.link .l{padding:4px 0}.link .l span,.back,.more{color:var(--blue)}
+.back{display:block;margin-bottom:12px}.more{padding:8px 0}
+@media(max-width:900px){header{overflow-x:auto;gap:16px;padding:0 16px}header small{display:none}.side{position:fixed;inset:48px 0 0 auto;width:min(400px,100%);background:var(--bg);z-index:5}.er{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header id="top"></header><aside id="nav"></aside><main id="main"></main>
+<header id="top"></header><main id="main"></main>
 <script src="db.js"></script>
 <script>
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),$=i=>document.getElementById(i)
@@ -95,46 +90,93 @@ function links(t,r){const o=[],add=(h,tt,rows)=>rows.length&&o.push([h,tt,rows])
  return o}
 const show=(v,a,long)=>v==null||v===''?'<span class="mute">–</span>':a==='time'?esc(time(v)):a==='who'?esc(WHO[v]||v):a==='chat'?(x=>x?esc(name('chat',x)):esc(v))(by.chat.get(v)):v===true?'ja':v===false?'nein':typeof v==='object'?(Array.isArray(v)&&!long?num(v.length):`<code>${esc(JSON.stringify(v,null,long?1:0)).slice(0,long?6000:200)}</code>`):esc(long?v:String(v).slice(0,200))
 const writes=t=>{const m=new Map();for(const w of D.written)if(w.kind===t)m.set(WHO[w.device]||w.device,w);return[...m].sort((a,b)=>b[1].n-a[1].n)}
-let view,t,key,q='',sort=null,dir=1,max=200
-function read(){[view='tabelle',t='wissen',key='']=location.hash.slice(2).split('/').map(decodeURIComponent);if(!['tabelle','schema'].includes(view))view='tabelle';if(!T[t])t='wissen'}
-const url=(v,tt,k)=>`#/${v}/${tt}${k?'/'+encodeURIComponent(k):''}`
-function rows(){let l=R[t];const s=q.trim().toLowerCase();if(s)l=l.filter(r=>JSON.stringify(r).toLowerCase().includes(s))
- if(sort)l=[...l].sort((a,b)=>{const x=a[sort]??'',y=b[sort]??'';return(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'de'))*dir});return l}
-function grid(){const l=rows(),cols=[...T[t][2],...(REAL.includes(t)?[['_by','Geschrieben von','who'],['_at','Zuletzt geändert','time']]:[])]
- $('grid').innerHTML=`<table><thead><tr>${cols.map(([f,n])=>`<th data-sort="${f}">${n}${sort===f?(dir>0?' ↑':' ↓'):''}<small class="mute">${f==='_by'?'device':f==='_at'?'changed_at':f}</small></th>`).join('')}</tr></thead><tbody>${l.slice(0,max).map(r=>`<tr data-row="${esc(r._k)}" class="${r._k===key?'on':''}">${cols.map(([f,,a])=>`<td>${show(r[f],a)}</td>`).join('')}</tr>`).join('')}</tbody></table>${l.length>max?`<button class="more" data-more="1">${num(l.length-max)} weitere zeigen</button>`:l.length?'':'<div class="more mute">Keine Zeilen</div>'}`;$('count').textContent=num(l.length)+' Zeilen'}
-function side(){const r=by[t].get(key);if(!r)return'';const v=vers[t+'/'+key]||[],u=used[t+'/'+key]||[]
- const list=(h,x)=>`<h2>${h}</h2>${x}`
- return `<div class="side"><button class="x" data-go="${url('tabelle',t)}" aria-label="Schließen">×</button><h1>${esc(name(t,r))}</h1><code class="mute">${esc(r._k)}</code>
- ${links(t,r).map(([h,tt,l])=>list(`${esc(h)} <small>${l.length>1?num(l.length):''}</small>`,l.slice(0,8).map(x=>`<button class="l" data-go="${esc(url('tabelle',tt,x._k))}"><span>${esc(tt==='access_log'?x.action+', '+time(x.at):tt==='run_log'?x.step+', '+time(x.at):name(tt,x))}</span></button>`).join(''))).join('')}
- ${u.length?list(`Von der KI für eine Suche freigegeben <small>${num(u.length)}</small>`,u.slice(0,8).map(a=>`<button class="l" data-go="${url('tabelle','access_log',a.id)}"><span>„${esc(a.detail.query)}“</span><small>${esc(WHO[a.device]||a.device)}, ${time(a.at)}</small></button>`).join('')):''}
- ${list('Felder',T[t][2].map(([f,n,a])=>`<div class="f"><span class="mute">${n}</span><div>${show(r[f],a,1)}</div></div>`).join(''))}
- ${v.length?list(`Geschrieben <small>${num(v.length)}×</small>`,v.slice(0,10).map(([d,at])=>`<div class="f"><span class="mute">${time(at)}</span><div>${esc(WHO[d]||d)}</div></div>`).join('')):''}</div>`}
 // Schema: Platz der Karten, dann Verbindungen [von, nach, Art: w schreibt, r liest, k Verweis, fester Schlüssel?]
 const ACT={iris:['IRIS','Mac, Windows, WSL'],ki:['Lokale KI','qwen3.5, embeddinggemma'],theia:['Theia','liest und entscheidet'],suche:['Suche','aus IRIS']}
 const POS={iris:[0,300],chat:[252,16],update:[252,164],summary:[252,312],habit:[252,460],activity:[252,608],ki:[504,16],proposal:[756,16],wissen:[756,200],chunk:[756,420],theia:[1008,40],suche:[1008,444]}
 const E=[['iris','chat','w'],['iris','update','w'],['iris','summary','w'],['iris','habit','w'],['iris','activity','w'],['chat','ki','r'],['ki','wissen','w'],['ki','proposal','w'],['proposal','theia','r'],['chat','chunk','k',1,104],['proposal','wissen','k'],['update','summary','k'],['update','chunk','k',1],['summary','chunk','k',1],['wissen','chunk','k',1],['chunk','suche','r']]
-function schema(){$('main').innerHTML=`<div class="mid"><div class="er" id="er"><div><svg aria-hidden="true"></svg>${Object.entries(POS).map(([k,[x,y]])=>{const a=ACT[k];return a?`<div class="card sys" data-c="${k}" style="left:${x}px;top:${y}px"><b>${a[0]}</b><span class="mute">${a[1]}</span></div>`:`<button class="card" data-c="${k}" data-go="${url('tabelle',k)}" style="left:${x}px;top:${y}px"><b>${T[k][0]}<small>${num(R[k].length)}</small></b>${(k==='chunk'?T[k][2]:[['key','Schlüssel'],...[...T[k][2]].sort((a,b)=>(b[2]==='chat')-(a[2]==='chat'))]).slice(0,4).map(([f,n,l])=>`<span>${n}<code class="mute">${l==='chat'?'→ chat':f}</code></span>`).join('')}</button>`}).join('')}</div>
- <div class="key"><span><i style="border-color:var(--green)"></i>schreibt</span><span><i style="border-color:var(--violet)"></i>liest</span><span><i style="border-color:var(--blue)"></i>gehört zusammen</span><span><i style="border-top-style:dashed"></i>nur über das Programm verbunden</span></div></div></div>`
- const er=$('er').firstChild,c=k=>er.querySelector(`[data-c=${k}]`)
- const line=h=>{er.className=h?'dim':'';const near=new Set([h]);er.querySelector('svg').innerHTML=E.map(([a,b,s,fk,low])=>{const p=c(a),z=c(b),on=!h||a===h||b===h;if(on){near.add(a);near.add(b)}
+function schema(){return `<div class="er" id="er"><div class="map" style="width:1220px;height:800px"><svg aria-hidden="true"></svg>${Object.entries(POS).map(([k,[x,y]])=>{const a=ACT[k];return a?`<div class="card sys" data-c="${k}" style="left:${x}px;top:${y}px"><b>${a[0]}</b><span class="mute">${a[1]}</span></div>`:`<button class="card" data-c="${k}" data-go="${url('schema',k)}" style="left:${x}px;top:${y}px"><b>${T[k][0]}<small>${num(R[k].length)}</small></b>${(k==='chunk'?T[k][2]:[['key','Schlüssel'],...[...T[k][2]].sort((a,b)=>(b[2]==='chat')-(a[2]==='chat'))]).slice(0,4).map(([f,n,l])=>`<span>${n}<code class="mute">${l==='chat'?'→ chat':f}</code></span>`).join('')}</button>`}).join('')}</div>
+ <div class="key"><span><i style="border-color:var(--green)"></i>schreibt</span><span><i style="border-color:var(--violet)"></i>liest</span><span><i style="border-color:var(--blue)"></i>gehört zusammen</span><span><i style="border-top-style:dashed"></i>nur über das Programm verbunden</span></div></div></div>`}
+function lines(){const er=$('er').firstChild,c=k=>er.querySelector(`[data-c=${k}]`)
+ const line=h=>{er.className='map'+(h?' dim':'');const near=new Set([h]);er.querySelector('svg').innerHTML=E.map(([a,b,s,fk,low])=>{const p=c(a),z=c(b),on=!h||a===h||b===h;if(on){near.add(a);near.add(b)}
    const same=p.offsetLeft===z.offsetLeft,y=p.offsetTop+(low||Math.min(46,p.offsetHeight/2)),v=z.offsetTop+Math.min(46,z.offsetHeight/2),x=p.offsetLeft+p.offsetWidth
    const up=p.offsetTop<z.offsetTop?[p.offsetTop+p.offsetHeight,z.offsetTop]:[p.offsetTop,z.offsetTop+z.offsetHeight],m=p.offsetLeft+p.offsetWidth/2
    const d=same?`M${m} ${up[0]}V${up[1]}`:`M${x} ${y}C${(x+z.offsetLeft)/2} ${y} ${(x+z.offsetLeft)/2} ${v} ${z.offsetLeft} ${v}`
    return `<path class="${s==='k'&&!fk?'d':''} ${on?'h'+s:''}" d="${d}"/>`}).join('');er.querySelectorAll('.card').forEach(x=>x.classList.toggle('near',near.has(x.dataset.c)))}
  line('');er.onmouseover=e=>line(e.target.closest('.card')?.dataset.c||'');er.onmouseleave=()=>line('')}
-function draw(){read()
- $('top').innerHTML=`<b>Gaia Datenbank</b><button class="${view==='tabelle'?'on':''}" data-go="${url('tabelle',t)}">Tabellen</button><button class="${view==='schema'?'on':''}" data-go="${url('schema',t)}">Schema</button><a href="gespraeche.html">Gespräche</a><small>${D?`${num(Math.round(D.size/1e6))} MB, Stand ${time(D.at)}`:''}</small>`
- if(!D){$('main').innerHTML='<div class="bar">Noch keine Daten. Im Projektordner <code>python3 snapshot.py</code> ausführen.</div>';return}
- const item=k=>`<button class="${view==='tabelle'&&k===t?'on':''}" data-go="${url('tabelle',k)}"><span>${T[k][0]}</span><small>${num(R[k].length)}</small></button>`
- $('nav').innerHTML='<h2>Inhalte</h2>'+REAL.map(item).join('')+'<h2>System</h2>'+SYS.map(item).join('')
- if(view==='schema')return schema()
- const old=$('grid'),keep=old&&old.dataset.t===t?[old.scrollTop,old.scrollLeft]:[0,0],w=REAL.includes(t)?writes(t):[]
- $('main').innerHTML=`<div class="mid"><div class="bar"><h1>${T[t][0]}</h1><code class="mute">${REAL.includes(t)?'record / '+t:t}</code><span class="mute">${T[t][1]}</span><small id="count"></small><input id="q" type="search" placeholder="In allen Feldern suchen" aria-label="In allen Feldern suchen" value="${esc(q)}">
- <div class="flow">${w.length?`<span class="w">schreibt</span> ${w.map(([n,x])=>`<b>${esc(n)}</b> ${num(x.n)}×, zuletzt ${time(x.last)}`).join(' · ')} &nbsp; `:''}<span class="r">liest</span> <b>${T[t][4].join(', ')}</b></div></div><div class="grid" id="grid" data-t="${t}"></div></div>${key?side():''}`
- grid();[$('grid').scrollTop,$('grid').scrollLeft]=keep;$('q').oninput=e=>{q=e.target.value;max=200;grid()}}
-document.onclick=e=>{const x=e.target.closest('[data-go],[data-sort],[data-more],[data-row]');if(!x)return;const d=x.dataset
- if(d.go)location.hash=d.go;else if(d.sort){dir=sort===d.sort?-dir:1;sort=d.sort;grid()}else if(d.more){max+=500;grid()}else location.hash=url('tabelle',t,d.row)}
-let last;addEventListener('hashchange',()=>{const was=t;read();if(t!==was){q='';sort=null;max=200}draw()})
+
+const url=(v,tt,k)=>`#/${v}${tt?'/'+tt:''}${k?'/'+encodeURIComponent(k):''}`
+let view,t,key,q='',max=60
+function read(){[view='orte',t='',key='']=location.hash.slice(2).split('/').map(decodeURIComponent);if(view!=='schema')view='orte';if(!T[t])t=key=''}
+// ── Orte: welche Daten auf welchem Gerät liegen ──
+const PL=D&&D.places,MEM=['update','summary','habit','activity','profile','feedback'],DEVS={mac:'MacBook',win:'Windows',wsl:'WSL'}
+const seq={};if(D)for(const r of D.records)(seq[r.kind]??={})[r.key]=r.seq
+const kb=n=>n>1e6?num(Math.round(n/1e5)/10)+' MB':num(Math.round(n/1e3))+' KB'
+// Einträge, bei denen Gerät und Gaia nicht denselben Stand haben
+const late=d=>MEM.reduce((n,k)=>{const a=PL[d].agreed[k]||{},b=seq[k]||{};return n+new Set([...Object.keys(a),...Object.keys(b)].filter(x=>a[x]!==b[x])).size},0)
+const noteIds=new Set(PL?.mac.notes?.ids)
+// Orte eines Eintrags: [Karte, Name]
+function lies(k,id){const o=[];if(MEM.includes(k)){for(const d in DEVS)if(PL[d].agreed[k]?.[id]!=null)o.push(['m-'+d,DEVS[d]+', '+PL[d].path+(PL[d].agreed[k][id]===seq[k]?.[id]?'':' (älterer Stand)')]);o.push(['m-gaia','Gaia'])}
+ else if(k==='chat'){if(noteIds.has(id))o.push(['notes','MacBook, Original']);o.push(['chat','Gaia, Kopie'])}else o.push([SYS.includes(k)&&k!=='chunk'?'log':k,'Gaia, nur dort']);return o}
+const line=(k,n,s='')=>`<button class="row ${k===t?'on':''}" data-go="${url('orte',k)}">${n}<small>${num(s||R[k].length)}</small></button>`
+const mem=(id,title,x,y)=>{const g=id==='gaia',n=g?0:late(id);return `<div class="card" data-c="m-${id}" style="left:${x}px;top:${y}px"><b>${title}</b>${MEM.map(k=>line(k,T[k][0],g?R[k].length:Object.keys(PL[id].agreed[k]||{}).length)).join('')}<p class="${g?'':n?'late':'ok'}">${g?'gemeinsamer Stand aller Geräte':n?`${num(n)} noch nicht abgeglichen`:'gleich wie Gaia'}</p></div>`}
+const one=(k,x,y,note)=>`<div class="card" data-c="${k}" style="left:${x}px;top:${y}px"><button class="h ${k===t?'on':''}" data-go="${url('orte',k)}">${T[k][0]}<small>${num(R[k].length)}</small></button><p>${note}</p></div>`
+const box=(c,x,y,h,p,cl='')=>`<div class="card ${cl}" data-c="${c}" style="left:${x}px;top:${y}px"><b>${h}</b><p>${p}</p></div>`
+function orte(){const extra=R.chat.filter(r=>!noteIds.has(r._k)).length
+ return `<div class="er" id="er"><div class="map zones" style="width:1230px;height:850px"><svg aria-hidden="true" style="z-index:1"></svg>
+ <div class="zone" style="left:0;top:0;width:260px;height:810px"><b>MacBook</b></div>
+ <div class="zone" style="left:330px;top:0;width:900px;height:810px"><b>Windows-PC</b></div>
+ <div class="zone in" style="left:346px;top:40px;width:868px;height:500px"><b>Gaia<small>Datenbank, ${kb(D.size)}</small></b></div>
+ ${box('theia',16,52,'Theia','zeigt offene Vorschläge, speichert sie nicht','sys')}
+ <div class="card" data-c="notes" style="left:16px;top:150px"><button class="h ${t==='chat'?'on':''}" data-go="${url('orte','chat')}">Chat-Notizen<small>${num(PL.mac.notes.n)}</small></button><p>Original, ${kb(PL.mac.notes.size)}</p></div>
+ ${mem('mac','IRIS-Gedächtnis',16,290)}
+ ${one('chat',366,150,extra?`Kopie, ${num(extra)} davon nicht mehr auf dem Mac`:'Kopie vom Mac')}
+ ${mem('gaia','IRIS-Gedächtnis',366,290)}
+ ${box('ki',666,150,'Lokale KI',PL.models.map(m=>`${esc(m.name)}, ${m.size}`).join('<br>'),'sys')}
+ ${one('chunk',666,330,'nur hier, aus den anderen gebaut')}
+ ${one('proposal',966,150,'nur hier')}
+ ${one('wissen',966,270,'nur hier')}
+ <div class="card" data-c="log" style="left:966px;top:400px"><b>Protokoll</b>${['access_log','run_log','device'].map(k=>line(k,T[k][0])).join('')}</div>
+ ${mem('win','IRIS auf Windows',366,580)}${mem('wsl','IRIS in WSL',666,580)}
+ ${box('backup',966,580,'Sicherung',`Platte D:, verschlüsselt<br>zuletzt ${time(PL.backup)}<br>Neue, wenn die letzte über 7 Tage alt ist`)}
+ <div class="key"><span><i style="border-color:var(--green)"></i>schreibt</span><span><i style="border-color:var(--violet)"></i>liest</span><span><i style="border-color:var(--blue)"></i>hält gleich</span></div></div></div>`}
+// Verbindung: [von, nach, Art, Beschriftung, Form]
+const WAY=[['notes','chat','w','neue Chats'],['m-mac','m-gaia','k','alle 2 min'],['m-gaia','m-win','k','','v'],['m-gaia','m-wsl','k','','v'],['chat','ki','r'],['ki','proposal','w'],['ki','wissen','w'],['chat','chunk','w'],['m-gaia','chunk','w'],['wissen','chunk','w','','l'],['proposal','theia','r','offene Vorschläge','top']]
+function ways(){const m=$('er').firstElementChild,c=k=>m.querySelector(`[data-c="${k}"]`),here=new Set(t?(key?lies(t,key):R[t].length?[[MEM.includes(t)?'m-gaia':SYS.includes(t)&&t!=='chunk'?'log':t]]:[]).map(x=>x[0]):[])
+ if(t&&!key&&MEM.includes(t))for(const d in DEVS)here.add('m-'+d);if(t==='chat'&&!key)here.add('notes')
+ m.querySelectorAll('.card').forEach(x=>x.classList.toggle('here',here.has(x.dataset.c)))
+ const draw=h=>{m.classList.toggle('dim',!!h);const near=new Set([h]);m.querySelector('svg').innerHTML=WAY.map(([a,b,s,label,form])=>{const p=c(a),z=c(b),on=!h||a===h||b===h;if(on){near.add(a);near.add(b)}
+  const X=e=>e.offsetLeft,Y=e=>e.offsetTop,W=e=>e.offsetWidth,H=e=>e.offsetHeight,y=Y(p)+Math.min(40,H(p)/2),v=Y(z)+Math.min(40,H(z)/2);let d,tx,ty
+  if(form==='v'){const x=X(p)+W(p)/2,u=X(z)+W(z)/2,y1=Y(p)+H(p),v1=Y(z),k=(y1+v1)/2;d=`M${x} ${y1}C${x} ${k} ${u} ${k} ${u} ${v1}`}
+  else if(form==='l')d=`M${X(p)} ${y}C${(X(p)+X(z)+W(z))/2} ${y} ${(X(p)+X(z)+W(z))/2} ${v} ${X(z)+W(z)} ${v}`
+  else if(form==='top'){const x=X(p)+W(p)/2,yy=Y(z)+H(z)/2+10;d=`M${x} ${Y(p)}V${yy+8}q0 -8 -8 -8H${X(z)+W(z)}`;tx=700;ty=yy+4}
+  else{const x=X(p)+W(p),k=(x+X(z))/2;d=`M${x} ${y}C${k} ${y} ${k} ${v} ${X(z)} ${v}`;tx=k;ty=(y+v)/2-8}
+  return `<path class="${on?'h'+s:' '}" d="${d}" ${on?'':'style="opacity:.2"'}/>${label&&on?`<text x="${tx}" y="${ty}" text-anchor="middle">${label}</text>`:''}`}).join('');m.querySelectorAll('.card').forEach(x=>x.classList.toggle('near',near.has(x.dataset.c)))}
+ draw('');m.onmouseover=e=>draw(e.target.closest('.card')?.dataset.c||'');m.onmouseleave=()=>draw('')}
+// ── Seitenleiste: erst die Liste, dann ein Eintrag ──
+const under=(k,r)=>{const p=k==='access_log'?[WHO[r.device]||r.device,r.detail.query?'„'+r.detail.query+'“':''] :k==='run_log'?[r.model,r.ms!=null?num(r.ms)+' ms':'']:k==='proposal'?[{open:'offen',accepted:'angenommen',rejected:'abgelehnt',done:'erledigt'}[r.state]||r.state,r.vorhaben]:k==='update'?[r.project]:k==='chunk'?[T[r.kind]?.[0]]:[r.project,typeof r.text==='string'&&k!=='habit'?r.text.replace(/^## .*$/gm,'').trim().slice(0,90):r.when||r.summary?.slice(0,90)]
+ return p.filter(Boolean).join(' · ')}
+const head=(k,r)=>k==='access_log'?`${r.action}, ${time(r.at)}`:k==='run_log'?`${{index:'Durchsuchbar gemacht',scan:'Chat gelesen',group:'Themen geordnet',expire:'Vorschlag abgelaufen'}[r.step]||r.step}, ${time(r.at)}`:name(k,r)
+const item=(k,r)=>`<button class="l" data-go="${esc(url(view,k,r._k))}"><span>${esc(head(k,r))}</span><small>${esc(under(k,r))}</small></button>`
+function fill(){const s=q.trim().toLowerCase(),l=s?R[t].filter(r=>JSON.stringify(r).toLowerCase().includes(s)):R[t]
+ $('items').innerHTML=l.slice(0,max).map(r=>item(t,r)).join('')+(l.length>max?`<button class="more" data-more="1">${num(l.length-max)} weitere</button>`:l.length?'':'<p class="mute">Nichts gefunden</p>')}
+const part=(h,x)=>`<h2>${h}</h2>${x}`
+function side(){const x=`<button class="x" data-go="${url(view)}" aria-label="Schließen">×</button>`,r=key&&by[t].get(key)
+ if(!r){const w=REAL.includes(t)?writes(t):[];return `${x}<h1>${T[t][0]}</h1><span class="mute">${T[t][1]}</span>${w.length?`<div class="mute" style="margin-top:8px"><span class="w">schreibt</span> ${w.map(([n])=>esc(n)).join(', ')}<br><span class="r">liest</span> ${T[t][4].join(', ')}</div>`:''}<input id="q" type="search" placeholder="Suchen" aria-label="Suchen" value="${esc(q)}"><div id="items"></div>`}
+ const v=vers[t+'/'+key]||[],u=used[t+'/'+key]||[]
+ return `${x}<button class="back" data-go="${url(view,t)}">← ${T[t][0]}</button><h1>${esc(head(t,r))}</h1>
+ ${part('Liegt auf',lies(t,key).map(([,n])=>`<div>${esc(n)}</div>`).join(''))}
+ <div class="link">${links(t,r).map(([h,k,l])=>part(`${esc(h)} <small>${l.length>1?num(l.length):''}</small>`,l.slice(0,6).map(x=>`<button class="l" data-go="${esc(url(view,k,x._k))}"><span>${esc(head(k,x))}</span></button>`).join(''))).join('')}
+ ${u.length?part(`Für Suchen freigegeben <small>${num(u.length)}</small>`,u.slice(0,6).map(a=>`<button class="l" data-go="${url(view,'access_log',a.id)}"><span>„${esc(a.detail.query)}“</span><small>${esc(WHO[a.device]||a.device)}, ${time(a.at)}</small></button>`).join('')):''}</div>
+ ${part('Inhalt',T[t][2].filter(([f])=>r[f]!=null&&r[f]!=='').map(([f,n,a])=>`<div class="f"><span class="mute">${n}</span><div>${show(r[f],a,1)}</div></div>`).join(''))}
+ ${v.length?part(`Geschrieben <small>${num(v.length)}×</small>`,v.slice(0,8).map(([d,at])=>`<div class="f"><span class="mute">${time(at)}</span><div>${esc(WHO[d]||d)}</div></div>`).join('')):''}`}
+function fit(){const e=$('er'),m=e?.firstElementChild;if(!m)return;const s=Math.max(.62,Math.min(1.15,(e.clientWidth-48)/m.offsetWidth,(e.clientHeight-48)/m.offsetHeight));m.style.transform=`scale(${s})`;m.style.marginLeft=Math.max(0,(e.clientWidth-48-m.offsetWidth*s)/2)+'px';m.style.marginBottom=(s-1)*m.offsetHeight+'px';m.style.marginRight=(s-1)*m.offsetWidth+'px'}
+function draw(){const old=$('er'),keep=old?[old.scrollTop,old.scrollLeft]:[0,0];read()
+ $('top').innerHTML=`<button class="${view==='orte'?'on':''}" data-go="${url('orte',t,key)}">Wo liegt was</button><button class="${view==='schema'?'on':''}" data-go="${url('schema',t,key)}">Wie hängt es zusammen</button><a href="gespraeche.html">Wer fragt wen</a><small>${D?'Stand '+time(D.at):''}</small>`
+ if(!D||!PL){$('main').innerHTML='<p style="padding:24px">Noch keine Daten. Im Projektordner <code>python3 snapshot.py</code> ausführen.</p>';return}
+ $('main').innerHTML=(view==='orte'?orte():schema())+(t?`<div class="side">${side()}</div>`:'');view==='orte'?ways():lines();fit();[$('er').scrollTop,$('er').scrollLeft]=keep
+ if($('items')){fill();$('q').oninput=e=>{q=e.target.value;max=60;fill()}}}
+document.onclick=e=>{const x=e.target.closest('[data-go],[data-more]');if(!x)return;if(x.dataset.more){max+=200;fill()}else location.hash=x.dataset.go}
+addEventListener('hashchange',()=>{const was=t;read();if(t!==was){q='';max=60}draw()});addEventListener('resize',fit)
 draw()
 </script>
 </body>

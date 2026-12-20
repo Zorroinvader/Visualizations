@@ -103,7 +103,7 @@ const L=window.LIVE||(typeof LIVE!=='undefined'?LIVE:null)
 const all=L?[...L.requests.map(talk),...(L.runs||[]).map(own),...(L.before||[]).map(before)].sort((a,b)=>new Date(b.at)-new Date(a.at)):[]
 let routine=false,[tab,act,pick]=location.hash.slice(1).split('/');tab||='all'
 function draw(){
- $('tabs').innerHTML='<a href="index.html">Datenbank</a>'+TABS.map(([i,t])=>`<button data-tab="${i}" class="${i===tab?'on':''}">${t}</button>`).join('')+`<small>${L?'Stand '+time(L.at):''}</small>`
+ $('tabs').innerHTML='<a href="index.html">Wo liegt was</a>'+TABS.map(([i,t])=>`<button data-tab="${i}" class="${i===tab?'on':''}">${t}</button>`).join('')+`<small>${L?'Stand '+time(L.at):''}</small>`
  if(!L){$('view').innerHTML='<h1>Noch keine Daten</h1><p class="mute">Im Projektordner einmal <code>python3 snapshot.py</code> ausführen.</p>';return}
  const ends={};for(const e of L.endpoints){const a=e.action==='inbox'&&e.decision?'decide':e.action,t=['inbox','decide','planer'].includes(a)?'theia':DEV[e.device]?.[0]
   if(tab==='all'||tab==='gaia'||t===tab||(tab==='ki'&&a==='search')){const x=ends[a]??={n:0,last:''};x.n+=e.n;if(e.last>x.last)x.last=e.last}}

@@ -10,6 +10,8 @@ Private Einträge erscheinen ohne Inhalt, Zugangsdaten der Geräte gar nicht.
 import json
 import os
 import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SQL = r"""
@@ -69,7 +71,7 @@ SELECT json_build_object(
   'at', now(),
   'size', pg_database_size(current_database()),
   'records', (SELECT json_agg(json_build_object('kind', kind, 'key', key, 'device', device, 'changed_at', changed_at,
-      'visibility', visibility, 'data', CASE WHEN visibility = 'local' THEN '{"title": "privat"}' ELSE data END)
+      'visibility', visibility, 'seq', seq, 'data', CASE WHEN visibility = 'local' THEN '{"title": "privat"}' ELSE data END)
       ORDER BY changed_at DESC, seq DESC) FROM record),
   'versions', (SELECT json_agg(json_build_array(v.kind, v.key, v.device, v.changed_at) ORDER BY v.seq DESC)
       FROM record_version v JOIN record USING (kind, key)),
@@ -86,14 +88,39 @@ COMMIT;
 """
 
 
-def fetch(sql: str) -> dict:
-    answer = subprocess.run(
-        ["ssh", "-o", "BatchMode=yes", "second-brain", "docker exec -i iris-db psql -U iris -qAt -v ON_ERROR_STOP=1"],
-        input=sql, capture_output=True, text=True, check=False,
-    )
+NOTES = "~/Projects/sandbox/second-brain/eingang/claude-chats"
+SSH = ["ssh", "-o", "BatchMode=yes", "second-brain"]
+PLACES = {
+    "mac": [sys.executable, "-", "~/.iris", NOTES],
+    "win": [*SSH, "python3 - /mnt/c/Users/Zorro/.iris"],
+    "wsl": [*SSH, "python3 - ~/.iris"],
+}
+MODELS = "docker exec iris-ollama ollama list | tail -n +2"
+BACKUP = "date -Is -r ~/.config/second-brain/letztes-backup"
+
+
+def run(command: list[str], given: str = "") -> str:
+    answer = subprocess.run(command, input=given, capture_output=True, text=True, check=False)
     if answer.returncode:
-        raise SystemExit(f"Gaia hat nicht geantwortet: {answer.stderr.strip()[:500]}")
-    return json.loads(answer.stdout)
+        raise SystemExit(f"Keine Antwort von {command[0]}: {answer.stderr.strip()[:500]}")
+    return answer.stdout
+
+
+def fetch(sql: str) -> dict:
+    return json.loads(run([*SSH, "docker exec -i iris-db psql -U iris -qAt -v ON_ERROR_STOP=1"], sql))
+
+
+def places() -> dict:
+    """What lies on each device, next to Gaia's database."""
+    script = Path(__file__).with_name("places.py").read_text(encoding="utf-8")
+    with ThreadPoolExecutor() as pool:
+        devices = pool.map(lambda command: json.loads(run(command, script)), PLACES.values())
+        models, backup = pool.map(lambda command: run([*SSH, command]), (MODELS, BACKUP))
+        return {
+            **dict(zip(PLACES, devices)),
+            "models": [{"name": p[0], "size": f"{p[2]} {p[3]}"} for p in map(str.split, models.splitlines())],
+            "backup": backup.strip(),
+        }
 
 
 def write(name: str, variable: str, data: dict) -> None:
@@ -104,7 +131,9 @@ def write(name: str, variable: str, data: dict) -> None:
 
 
 def main() -> None:
-    database, talks = fetch(DATABASE), fetch(SQL)
+    with ThreadPoolExecutor() as pool:
+        where, database, talks = pool.submit(places), pool.submit(fetch, DATABASE), pool.submit(fetch, SQL)
+        database, talks = {**database.result(), "places": where.result()}, talks.result()
     write("db.js", "DB", database)
     write("live.js", "LIVE", talks)
     print(f"{len(database['records'])} Einträge, {len(talks['requests'])} Gespräche, Stand {database['at']}")
