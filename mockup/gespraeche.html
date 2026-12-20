@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wer fragt wen</title>
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff,#0d1117);--sub:light-dark(#f6f8fa,#151b23);--line:light-dark(#d1d9e0,#3d444d);
+ --text:light-dark(#1f2328,#f0f6fc);--mute:light-dark(#59636e,#9198a1);--blue:light-dark(#0969da,#4493f8);
+ --green:light-dark(#1a7f37,#3fb950);--red:light-dark(#d1242f,#f85149)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+small,.mute{color:var(--mute)}small{font-size:12px}code{font:12px ui-monospace,Menlo,monospace}
+nav{display:flex;align-items:center;gap:4px 24px;flex-wrap:wrap;padding:0 32px;background:var(--sub);border-bottom:1px solid var(--line)}
+nav button{padding:14px 0 12px;border-bottom:2px solid transparent}nav button.on{border-color:var(--blue);font-weight:600}
+nav small{margin-left:auto}nav a{color:var(--blue);text-decoration:none;padding-right:24px;border-right:1px solid var(--line)}
+main{display:grid;grid-template-columns:380px minmax(0,1fr);height:calc(100vh - 50px)}
+aside{border-right:1px solid var(--line);overflow:auto}
+h2{font-size:12px;font-weight:400;color:var(--mute);margin:0;padding:16px 24px 6px}
+.ep,.ev{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;padding:6px 24px}
+.ep:hover,.ev:hover{background:var(--sub)}.ep.on,.ev.on{box-shadow:inset 2px 0 var(--blue);background:var(--sub)}
+.ev{padding:10px 24px;border-top:1px solid var(--line)}
+.ev span,.ev small:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ev small:last-child{grid-column:1/-1}
+section{overflow:auto;padding:24px 32px 48px}h1{font-size:20px;line-height:1.35;font-weight:600;margin:0 0 4px}
+#seq{position:relative;min-width:680px;margin-top:28px}
+.heads{display:grid;position:sticky;top:-24px;background:var(--bg);z-index:3;padding:8px 0}
+.sys{text-align:center;color:var(--mute);font-size:12px;border-bottom:1px solid var(--line);margin:0 8px 8px;padding-bottom:4px}
+.part{text-align:center;font-weight:600;padding:0 4px;line-height:1.3}.part small{display:block;font-weight:400}
+.life{position:absolute;top:70px;bottom:0;width:1px;background:var(--line)}
+.step{position:relative;padding:14px 0 0}
+.say{position:relative;width:max-content;max-width:62%;background:var(--bg);padding:2px 6px;z-index:1}
+.say ul{list-style:none;margin:2px 0 0;padding:0}.say li{color:var(--mute);font-size:13px}.say li b{color:var(--text);font-weight:400}
+.say .yes::before{content:"✓ ";color:var(--green)}.bad{color:var(--red)}
+.arrow{position:relative;height:12px;margin-top:2px}
+.arrow i{position:absolute;top:5px;height:0;border-top:1.5px solid var(--blue)}.arrow.back i{border-top-style:dashed;border-color:var(--mute)}
+.arrow i::after{content:"";position:absolute;right:0;top:-5px;width:7px;height:7px;border:solid var(--blue);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.arrow.left i::after{right:auto;left:0;transform:rotate(225deg)}.arrow.back i::after{border-color:var(--mute)}
+.self{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--blue);top:2px;transform:translateX(-4px)}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}aside{border:0;max-height:45vh;border-bottom:1px solid var(--line)}nav{padding:0 16px}section{padding:20px 16px}}
+</style>
+</head>
+<body>
+<nav id="tabs"></nav>
+<main><aside id="list"></aside><section id="view"></section></main>
+<script src="live.js"></script>
+<script>
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const $=i=>document.getElementById(i),num=n=>n.toLocaleString('de')
+const day=d=>new Date(d).toDateString()===new Date().toDateString()
+const time=d=>new Date(d).toLocaleString('de',day(d)?{hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})
+const DEV={macbook:['mac','IRIS Mac'],'windows-pc':['win','IRIS Windows'],'second-brain':['wsl','IRIS WSL']}
+const KIND={chat:'Chat',wissen:'Wissen',summary:'Zusammenfassung',update:'Projekt-Eintrag',habit:'Gewohnheit',activity:'Arbeitsstand',proposal:'Vorschlag',profile:'Profil',output:'Text',feedback:'Rückmeldung'}
+const TABS=[['all','Alle'],['mac','IRIS Mac'],['win','IRIS Windows'],['wsl','IRIS WSL'],['gaia','Gaia'],['ki','Lokale KI'],['theia','Theia']]
+const PATH={search:'POST /search',sync:'POST /sync',notes:'POST /notes',history:'POST /history',inbox:'GET /inbox',decide:'POST /inbox',planer:'GET /planer'}
+const MEAN={search:'Wissen suchen',sync:'abgleichen',notes:'Chats abgeben',history:'Verlauf abfragen',inbox:'Vorschläge holen',decide:'Entscheidung melden',planer:'Planer holen'}
+const STATE={accepted:'angenommen',rejected:'abgelehnt',done:'erledigt',open:'wieder geöffnet'}
+const n=(k,one,many)=>k===1?'1 '+one:num(k)+' '+many
+const names=(list,total=list.length,yes)=>[...list.map(e=>({k:KIND[e.kind]||'',t:e.title,yes})),...(total>list.length?[{k:`und ${num(total-list.length)} weitere`,t:''}]:[])]
+// Teile eines Gesprächs: [System, Name, Zusatz]
+const G=['Gaia','Schnittstelle'],DB=['Gaia','Datenbank'],EMB=['Lokale KI','Vergleichen','embeddinggemma'],QW=['Lokale KI','Auswählen','qwen3.5:4b']
+// Schritt: [von, nach, Satz, {code, list, back, bad}]
+function talk(r){
+ const d=r.detail,act=r.action==='inbox'&&d.key?'decide':r.action,theia=['inbox','decide','planer'].includes(act),[id,dev]=theia?['theia','Theia']:DEV[r.device]||['x',r.device]
+ const e={at:r.at,act,on:[id,'gaia'],id:'r'+r.id},code=PATH[act]
+ if(act==='search'){const hits=r.loaded||[],c=d.candidates;e.on.push('ki');e.title=`„${d.query}“`
+  e.sub=`${dev} sucht · ${d.filtered?(hits.length?n(hits.length,'Eintrag','Einträge')+' freigegeben':'nichts freigegeben'):'ohne Auswahl der KI'}`
+  e.parts=[[dev,'KI-Assistent'],[dev,'IRIS'],G,EMB,DB,QW]
+  e.steps=[[0,1,'Weißt du etwas dazu?',{list:[{t:d.query}]}],[1,2,'Such das bei allen Geräten',{code}],[2,3,'Mach die Frage vergleichbar'],[3,2,'Frage als Zahlen',{back:1}],[2,4,'Welche Einträge sind am ähnlichsten?'],[4,2,c!=null?n(c,'Eintrag','Einträge'):'höchstens 12 Einträge',{back:1}],[2,5,'Welche davon helfen wirklich?'],
+   d.filtered?[5,2,hits.length?`Freigegeben: ${hits.length}`+(c!=null?` von ${c}`:''):'Keiner hilft',{back:1,list:names(hits,hits.length,1)}]:[5,2,'Zu spät oder fehlgeschlagen, Gaia nimmt die 3 ähnlichsten',{back:1,bad:1}],
+   [2,1,hits.length?n(hits.length,'Eintrag','Einträge')+' mit vollem Text':'Nichts gefunden',{back:1,list:d.filtered?[]:names(hits)}],[1,0,d.filtered?'Das hilft dir':'Vielleicht hilft das, ungeprüft',{back:1}]]}
+ else if(act==='sync'){const it=(r.entries||[]).filter(x=>x.kind!=='activity'),states=(r.entries||[]).length-it.length,ms=it.filter(x=>x.ms!=null);e.routine=!it.length&&!d.refused;e.title=d.stored?`${dev} bringt ${n(d.stored,'Änderung','Änderungen')}`:`${dev} holt ${n(d.sent,'Änderung','Änderungen')}`
+  e.sub=it[0]?`${KIND[it[0].kind]}${it[0].title?': '+it[0].title:''}`:states?'nur der Arbeitsstand':'von anderen Geräten'
+  e.parts=[[dev,'Gedächtnis','~/.iris'],[dev,'Abgleich','alle 2 Minuten'],G,DB]
+  e.steps=[[0,1,d.stored+d.refused?n(d.stored+d.refused,'Änderung','Änderungen')+' hier':'Hier ist nichts neu'],[1,2,d.stored?'Das ist neu. Was hast du für mich?':'Was hast du für mich?',{code}]]
+  if(d.stored)e.steps.push([2,3,'Speichern',{list:[...names(it,d.stored-states),...(states?[{k:n(states,'Arbeitsstand','Arbeitsstände'),t:''}]:[])]}])
+  if(d.refused)e.steps.push([2,1,`${num(d.refused)} zurückgewiesen, inzwischen woanders geändert`,{back:1,bad:1}])
+  e.steps.push([3,2,d.sent?n(d.sent,'Änderung','Änderungen')+' seit dem letzten Mal'+(d.stored?', eigene mitgezählt':''):'Nichts Neues',{back:1}],[2,1,'Hier, dein neuer Stand',{back:1}],[1,0,'Übernehmen',{back:1}])
+  if(ms.length){e.parts.push(EMB);e.on.push('ki');e.steps.push([3,4,'Danach: durchsuchbar machen',{list:ms.map(x=>({k:KIND[x.kind],t:x.title,z:x.ms+' ms'}))}],[4,3,'Ab jetzt zu finden',{back:1}])}}
+ else if(act==='notes'){const it=r.entries||[];e.title=`${dev} gibt ${n(d.stored,'Chat','Chats')} ab`;e.sub=it[0]?.title||''
+  e.parts=[[dev,'Chat-Notizen'],[dev,'Abgleich'],G,DB];e.steps=[[0,1,n(d.stored,'neue oder geänderte Notiz','neue oder geänderte Notizen')],[1,2,'Das sind neue Chats',{code}],[2,3,'Speichern und zum Lesen vormerken',{list:names(it,d.stored)}],[2,1,'Angekommen',{back:1}]]}
+ else if(act==='history'){const span=[d.first&&'ab '+new Date(d.first).toLocaleDateString('de'),d.last&&'bis '+new Date(d.last).toLocaleDateString('de')].filter(Boolean).join(' ')||'alles'
+  e.title=`Was war ${d.project?'bei '+d.project:'los'}?`;e.sub=`${dev} fragt den Verlauf · ${n(d.events,'Ereignis','Ereignisse')}`
+  e.parts=[[dev,'KI-Assistent'],[dev,'IRIS'],G,DB];e.steps=[[0,1,e.title],[1,2,'Verlauf, '+span,{code}],[2,3,'Alle Versionen aus dieser Zeit'],[3,2,n(d.events,'Ereignis','Ereignisse'),{back:1}],[2,1,'Hier ist der Verlauf',{back:1}],[1,0,'So war es',{back:1}]]}
+ else if(act==='decide'){const t=r.target?.title||'Vorschlag';e.title=`${t}: ${STATE[d.state]||d.state}`;e.sub='Entscheidung in Theia';e.parts=[['Theia','Eingang'],G,DB]
+  e.steps=[[0,1,`Juan hat das ${STATE[d.state]||d.state}`,{code,list:[{t}]}],[1,2,d.state==='rejected'?'Als abgelehnt merken, auch als Wissen':'Neuen Stand merken'],[1,0,'Gespeichert',{back:1}]]
+  if(d.state==='accepted'&&['termin','kalender'].includes(r.target?.kind)){e.parts.unshift(['Mac','Kalender']);e.steps=e.steps.map(([a,b,...x])=>[a+1,b+1,...x]);e.steps.push([1,0,'Termin eintragen'])}}
+ else{const k=d.open??d.accepted;e.title=act==='inbox'?'Theia holt die Vorschläge':'Theia holt den Planer';e.sub=act==='inbox'?`${num(k)} offen`:`${num(k)} angenommen`;e.parts=[['Theia',act==='inbox'?'Eingang':'Planer'],G,DB]
+  e.steps=[[0,1,act==='inbox'?'Was ist offen?':'Was habe ich angenommen?',{code}],[1,2,'Nachsehen'],[2,1,e.sub,{back:1}],[1,0,k?e.sub:'Nichts, also bleibt die Liste leer',{back:1}]]}
+ return e}
+const WHY={old_chat:'Chat ist älter als 30 Tage',nothing_open:'nichts mehr offen',model_found_nothing:'die KI fand nichts',not_from_open:'stand nicht unter „Offen“',unclear:'zu unklar',neither_his_nor_a_plan:'weder deine Aufgabe noch ein klarer Plan',duplicate:'doppelt',over_limit:'zu viele',already_decided:'schon entschieden'}
+function own(r){const d=r.detail,sec=(r.ms/1000).toLocaleString('de',{maximumFractionDigits:1})+' s',e={at:r.at,on:['gaia','ki'],act:r.step,id:'o'+r.id},Q=['Lokale KI','Lesen',r.model||'nicht gebraucht'],W=['Gaia','Arbeiter'],fail=r.ok?null:[2,0,'Fehlgeschlagen: '+d.error,{back:1,bad:1}]
+ e.parts=[W,DB,Q]
+ if(r.step==='group'){e.title='Gaia ordnet Vorschläge nach Themen';e.sub=`${d.items} verglichen · ${d.changed.length} geändert`;e.steps=[[0,1,'Welche Vorschläge gibt es?'],[1,0,n(d.items,'Vorschlag','Vorschläge'),{back:1}],[0,2,'Was gehört zusammen?'],fail||[2,0,'Themen genannt, '+sec,{back:1}],[0,1,d.changed.length?n(d.changed.length,'Thema','Themen')+' geändert':'Nichts zu ändern']]}
+ else if(r.step==='scan'){const no=(d.reasons||[]).map(x=>({t:WHY[x]||x}));e.title=`Gaia liest „${r.title||'Chat'}“`;e.sub=r.ok?n(d.proposals.length,'Vorschlag','Vorschläge')+' freigegeben':'fehlgeschlagen'
+  e.steps=[[1,0,'Dieser Chat ist neu',{list:[{t:r.title}]}]];if(d.asked)e.steps.push([0,2,'Ist hier noch etwas offen?'],fail||[2,0,'Antwort nach '+sec,{back:1}]);if(no.length)e.steps.push([0,0,'Aussortiert',{list:no}]);if(r.ok)e.steps.push([0,1,d.proposals.length?'Freigegeben für Theia':'Kein Vorschlag für Theia',{list:(r.made||[]).map(t=>({t,yes:1}))}])}
+ else{e.title=r.step==='expire'?'Alter Vorschlag läuft ab':'Durchsuchbar machen fehlgeschlagen';e.sub=r.title||'';e.steps=[[0,1,e.title,{bad:!r.ok,list:r.title?[{t:r.title}]:[]}]]}
+ return e}
+const before=(b,i)=>({at:b.at,on:['gaia','ki'],act:'before',id:'b'+i,title:`Gaia liest „${b.title}“`,sub:n(b.made.length,'Vorschlag','Vorschläge')+' freigegeben',note:'Vor dem Protokoll: nur das Ergebnis ist bekannt, nicht Dauer und Gründe.',parts:[['Gaia','Arbeiter'],DB,['Lokale KI','Lesen','qwen3.5:4b']],steps:[[1,0,'Dieser Chat ist neu',{list:[{t:b.title}]}],[0,2,'Ist hier noch etwas offen?'],[2,0,'Antwort',{back:1}],[0,1,'Freigegeben für Theia',{list:b.made.map(t=>({t,yes:1}))}]]})
+const L=window.LIVE||(typeof LIVE!=='undefined'?LIVE:null)
+const all=L?[...L.requests.map(talk),...(L.runs||[]).map(own),...(L.before||[]).map(before)].sort((a,b)=>new Date(b.at)-new Date(a.at)):[]
+let routine=false,[tab,act,pick]=location.hash.slice(1).split('/');tab||='all'
+function draw(){
+ $('tabs').innerHTML='<a href="index.html">Datenbank</a>'+TABS.map(([i,t])=>`<button data-tab="${i}" class="${i===tab?'on':''}">${t}</button>`).join('')+`<small>${L?'Stand '+time(L.at):''}</small>`
+ if(!L){$('view').innerHTML='<h1>Noch keine Daten</h1><p class="mute">Im Projektordner einmal <code>python3 snapshot.py</code> ausführen.</p>';return}
+ const ends={};for(const e of L.endpoints){const a=e.action==='inbox'&&e.decision?'decide':e.action,t=['inbox','decide','planer'].includes(a)?'theia':DEV[e.device]?.[0]
+  if(tab==='all'||tab==='gaia'||t===tab||(tab==='ki'&&a==='search')){const x=ends[a]??={n:0,last:''};x.n+=e.n;if(e.last>x.last)x.last=e.last}}
+ const mine=all.filter(e=>tab==='all'||e.on.includes(tab)),fits=mine.filter(e=>!act||e.act===act),quiet=fits.filter(e=>e.routine).length,seen=fits.filter(e=>routine||!e.routine||e.id===pick),e=seen.find(x=>x.id===pick)||seen[0]
+ $('list').innerHTML=`<h2>${tab==='ki'?'Gebraucht für':tab==='gaia'||tab==='all'?'Gefragt wurde':'Fragt Gaia über'}</h2>`+Object.entries(ends).sort((a,b)=>b[1].last>a[1].last?1:-1).map(([a,x])=>`<button class="ep ${a===act?'on':''}" data-act="${a}"><span><code>${PATH[a]}</code> <small>${MEAN[a]}</small></span><small>${num(x.n)}×</small></button>`).join('')
+  +`<h2>${act?'Nur '+(PATH[act]||'gelesene Chats'):'Zuletzt'}</h2>`+(seen.map(x=>`<button class="ev ${x===e?'on':''}" data-id="${x.id}"><span>${esc(x.title)}</span><small>${time(x.at)}</small><small>${esc(x.sub)}</small></button>`).join('')||'<h2>Nichts Besonderes</h2>')+(quiet?`<button class="ev mute" data-quiet="1">${routine?'Routine ausblenden':n(quiet,'Routine-Abgleich','Routine-Abgleiche')+' zeigen'}</button>`:'')
+ if(!e){$('view').innerHTML='';return}
+ const N=e.parts.length,at=i=>(i+.5)/N*100,cols=`grid-template-columns:repeat(${N},minmax(0,1fr))`,groups=[]
+ for(const p of e.parts){const g=groups.at(-1);g&&g[0]===p[0]?g[1]++:groups.push([p[0],1])}
+ $('view').innerHTML=`<h1>${esc(e.title)}</h1><span class="mute">${esc(e.sub)}, ${time(e.at)}</span>${e.note?`<div class="mute">${e.note}</div>`:''}
+ <div id="seq">${e.parts.map((_,i)=>`<div class="life" style="left:${at(i)}%"></div>`).join('')}
+ <div class="heads" style="${cols}">${groups.map(([g,k])=>`<div class="sys" style="grid-column:span ${k}">${esc(g)}</div>`).join('')}${e.parts.map(p=>`<div class="part">${esc(p[1])}<small>${esc(p[2]||'')||'&nbsp;'}</small></div>`).join('')}</div>
+ ${e.steps.map(([a,b,t,o={}])=>{const l=Math.min(a,b),r=Math.max(a,b),right=at(l)>45
+  return `<div class="step"><div class="say ${o.bad?'bad':''}" style="${right?`margin-left:auto;margin-right:${100-at(r)}%`:`margin-left:${at(l)}%`}">${esc(t)}${o.code?` <code class="mute">${o.code}</code>`:''}${o.list?.length?`<ul>${o.list.map(x=>`<li class="${x.yes?'yes':''}">${x.k?esc(x.k)+' ':''}<b>${esc(x.t)}</b>${x.z?' '+x.z:''}</li>`).join('')}</ul>`:''}</div>
+  <div class="arrow ${o.back?'back':''} ${b<a?'left':''}">${a===b?`<span class="self" style="left:${at(a)}%"></span>`:`<i style="left:${at(l)}%;width:${at(r)-at(l)}%"></i>`}</div></div>`}).join('')}</div>`}
+const go=()=>{history.replaceState(null,'',`#${tab}/${act||''}/${pick||''}`);draw()}
+document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,top=$('list').scrollTop
+ if(d.tab){tab=d.tab;act=pick=''}else if(d.act){act=act===d.act?'':d.act;pick=''}else if(d.quiet)routine=!routine;else pick=d.id
+ go();$('list').scrollTop=d.id||d.quiet?top:0;$('view').scrollTop=0}
+draw()
+</script>
+</body>
+</html>

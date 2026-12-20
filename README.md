@@ -1,17 +1,19 @@
 # Visualizations
 
-Zeigt, wie IRIS, Gaia, die lokale KI und Theia miteinander reden: wer wen über welchen Endpunkt gefragt hat,
-was zurückkam und was die lokale KI freigegeben hat.
+Datenbank-Verwaltung für Gaia, nur lesend: Tabellen, Schema und Gespräche zwischen den Systemen.
 
 ```
 python3 snapshot.py     # holt den aktuellen Stand, liest nur
 open mockup/index.html
 ```
 
-`mockup/live.js` enthält echte Fragen und Titel. Die Datei bleibt auf dem Mac und gehört nie ins Repo.
+- **Tabellen:** alle Einträge, sortierbar und durchsuchbar. Eine Zeile zeigt ihre Felder, verknüpfte Einträge, wer sie geschrieben hat und bei welcher Suche sie freigegeben wurde.
+- **Schema:** wie die Tabellen zusammenhängen und wer schreibt oder liest.
+- **Gespräche:** jede Anfrage Schritt für Schritt.
 
-## Was gemessen ist und was nicht
-- **Aus Gaias Protokollen:** Gerät, Endpunkt, Zeit, Frage, freigegebene und gespeicherte Einträge, Dauer.
-- **Aus dem Programmcode:** die Reihenfolge der Schritte dazwischen. Ändert sich Gaia, muss die Ansicht mit.
-- **Fehlt:** welche Einträge die KI bei einer Suche abgelehnt hat, welche Einträge ein Gerät bekam,
-  leere Abgleiche und was IRIS nur auf dem Gerät tut.
+`mockup/db.js` und `mockup/live.js` enthalten echte Inhalte. Sie bleiben auf dem Mac und gehören nie ins Repo.
+
+## Gut zu wissen
+- In PostgreSQL liegen alle Inhalte in **einer** Tabelle `record`. Die Ansicht teilt sie nach `kind` auf.
+- Ein echter Fremdschlüssel besteht nur vom Suchindex (`chunk`) zu `record`. Alle anderen Verbindungen kennt nur das Programm.
+- Wer liest, steht im Programmcode und wird nicht gemessen.

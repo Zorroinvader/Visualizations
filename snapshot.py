@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Holt einen Auszug aus Gaias Protokollen nach mockup/live.js.
+Holt den Inhalt von Gaias Datenbank nach mockup/db.js und die Gespräche nach mockup/live.js.
 
-Liest nur: Die Datenbank läuft dabei in einer Nur-Lese-Transaktion. Die Datei enthält
-echte Fragen und Titel, sie ist nur für den eigenen Benutzer lesbar und steht in .gitignore.
-Private Einträge erscheinen ohne Titel.
+Liest nur: Die Datenbank läuft dabei in einer Nur-Lese-Transaktion. Die Dateien enthalten
+echte Inhalte, sind nur für den eigenen Benutzer lesbar und stehen in .gitignore.
+Private Einträge erscheinen ohne Inhalt, Zugangsdaten der Geräte gar nicht.
 """
 
 import json
@@ -63,19 +63,51 @@ COMMIT;
 """
 
 
-def main() -> None:
+DATABASE = r"""
+BEGIN TRANSACTION READ ONLY;
+SELECT json_build_object(
+  'at', now(),
+  'size', pg_database_size(current_database()),
+  'records', (SELECT json_agg(json_build_object('kind', kind, 'key', key, 'device', device, 'changed_at', changed_at,
+      'visibility', visibility, 'data', CASE WHEN visibility = 'local' THEN '{"title": "privat"}' ELSE data END)
+      ORDER BY changed_at DESC, seq DESC) FROM record),
+  'versions', (SELECT json_agg(json_build_array(v.kind, v.key, v.device, v.changed_at) ORDER BY v.seq DESC)
+      FROM record_version v JOIN record USING (kind, key)),
+  'written', (SELECT json_agg(w) FROM (SELECT kind, device, count(*) AS n, max(changed_at) AS last
+      FROM record_version GROUP BY 1, 2) w),
+  'version_count', (SELECT count(*) FROM record_version),
+  'chunks', (SELECT json_agg(json_build_array(kind, key, n, length(body)) ORDER BY seq DESC, n) FROM chunk),
+  'devices', (SELECT json_agg(json_build_object('name', name, 'created_at', created_at, 'last_seen', last_seen)
+      ORDER BY name) FROM device),
+  'access', (SELECT json_agg(a ORDER BY a.id DESC) FROM access_log a),
+  'runs', (SELECT json_agg(r ORDER BY r.id DESC) FROM run_log r)
+);
+COMMIT;
+"""
+
+
+def fetch(sql: str) -> dict:
     answer = subprocess.run(
         ["ssh", "-o", "BatchMode=yes", "second-brain", "docker exec -i iris-db psql -U iris -qAt -v ON_ERROR_STOP=1"],
-        input=SQL, capture_output=True, text=True, check=False,
+        input=sql, capture_output=True, text=True, check=False,
     )
     if answer.returncode:
         raise SystemExit(f"Gaia hat nicht geantwortet: {answer.stderr.strip()[:500]}")
-    data = json.loads(answer.stdout)
-    target = Path(__file__).parent / "mockup" / "live.js"
+    return json.loads(answer.stdout)
+
+
+def write(name: str, variable: str, data: dict) -> None:
+    target = Path(__file__).parent / "mockup" / name
     target.unlink(missing_ok=True)
     with os.fdopen(os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as file:
-        file.write("const LIVE = " + json.dumps(data, ensure_ascii=False) + "\n")
-    print(f"{len(data['requests'])} Anfragen und {len(data['runs'] or [])} eigene Schritte, Stand {data['at']}")
+        file.write(f"const {variable} = " + json.dumps(data, ensure_ascii=False) + "\n")
+
+
+def main() -> None:
+    database, talks = fetch(DATABASE), fetch(SQL)
+    write("db.js", "DB", database)
+    write("live.js", "LIVE", talks)
+    print(f"{len(database['records'])} Einträge, {len(talks['requests'])} Gespräche, Stand {database['at']}")
 
 
 if __name__ == "__main__":

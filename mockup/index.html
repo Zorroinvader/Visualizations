@@ -3,126 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wer fragt wen</title>
+<title>Gaia Datenbank</title>
 <style>
 :root{color-scheme:light dark;
- --bg:light-dark(#fff,#0d1117);--sub:light-dark(#f6f8fa,#151b23);--line:light-dark(#d1d9e0,#3d444d);
- --text:light-dark(#1f2328,#f0f6fc);--mute:light-dark(#59636e,#9198a1);--blue:light-dark(#0969da,#4493f8);
- --green:light-dark(#1a7f37,#3fb950);--red:light-dark(#d1242f,#f85149)}
+ --bg:light-dark(#fff,#0d1117);--sub:light-dark(#f6f8fa,#151b23);--line:light-dark(#d1d9e0,#3d444d);--soft:light-dark(#e6eaef,#262c36);
+ --text:light-dark(#1f2328,#f0f6fc);--mute:light-dark(#59636e,#9198a1);--blue:light-dark(#0969da,#4493f8);--green:light-dark(#1a7f37,#3fb950);--violet:light-dark(#8250df,#ab7df8)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
-:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+body{margin:0;height:100vh;display:grid;grid-template:48px minmax(0,1fr)/240px minmax(0,1fr);background:var(--bg);color:var(--text);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;text-align:left;cursor:pointer}
+a{color:var(--blue);text-decoration:none}:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 small,.mute{color:var(--mute)}small{font-size:12px}code{font:12px ui-monospace,Menlo,monospace}
-nav{display:flex;align-items:center;gap:4px 24px;flex-wrap:wrap;padding:0 32px;background:var(--sub);border-bottom:1px solid var(--line)}
-nav button{padding:14px 0 12px;border-bottom:2px solid transparent}nav button.on{border-color:var(--blue);font-weight:600}
-nav small{margin-left:auto}
-main{display:grid;grid-template-columns:380px minmax(0,1fr);height:calc(100vh - 50px)}
-aside{border-right:1px solid var(--line);overflow:auto}
-h2{font-size:12px;font-weight:400;color:var(--mute);margin:0;padding:16px 24px 6px}
-.ep,.ev{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;padding:6px 24px}
-.ep:hover,.ev:hover{background:var(--sub)}.ep.on,.ev.on{box-shadow:inset 2px 0 var(--blue);background:var(--sub)}
-.ev{padding:10px 24px;border-top:1px solid var(--line)}
-.ev span,.ev small:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ev small:last-child{grid-column:1/-1}
-section{overflow:auto;padding:24px 32px 48px}h1{font-size:20px;line-height:1.35;font-weight:600;margin:0 0 4px}
-#seq{position:relative;min-width:680px;margin-top:28px}
-.heads{display:grid;position:sticky;top:-24px;background:var(--bg);z-index:3;padding:8px 0}
-.sys{text-align:center;color:var(--mute);font-size:12px;border-bottom:1px solid var(--line);margin:0 8px 8px;padding-bottom:4px}
-.part{text-align:center;font-weight:600;padding:0 4px;line-height:1.3}.part small{display:block;font-weight:400}
-.life{position:absolute;top:70px;bottom:0;width:1px;background:var(--line)}
-.step{position:relative;padding:14px 0 0}
-.say{position:relative;width:max-content;max-width:62%;background:var(--bg);padding:2px 6px;z-index:1}
-.say ul{list-style:none;margin:2px 0 0;padding:0}.say li{color:var(--mute);font-size:13px}.say li b{color:var(--text);font-weight:400}
-.say .yes::before{content:"✓ ";color:var(--green)}.bad{color:var(--red)}
-.arrow{position:relative;height:12px;margin-top:2px}
-.arrow i{position:absolute;top:5px;height:0;border-top:1.5px solid var(--blue)}.arrow.back i{border-top-style:dashed;border-color:var(--mute)}
-.arrow i::after{content:"";position:absolute;right:0;top:-5px;width:7px;height:7px;border:solid var(--blue);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
-.arrow.left i::after{right:auto;left:0;transform:rotate(225deg)}.arrow.back i::after{border-color:var(--mute)}
-.self{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--blue);top:2px;transform:translateX(-4px)}
-@media(max-width:900px){main{grid-template-columns:1fr;height:auto}aside{border:0;max-height:45vh;border-bottom:1px solid var(--line)}nav{padding:0 16px}section{padding:20px 16px}}
+header{grid-column:1/-1;display:flex;align-items:center;gap:24px;padding:0 20px;background:var(--sub);border-bottom:1px solid var(--line)}
+header b{font-size:14px;width:196px}header button,header a{color:var(--mute);line-height:46px;border-bottom:2px solid transparent}
+header .on{color:var(--text);font-weight:600;border-color:var(--blue)}header small{margin-left:auto}
+aside{border-right:1px solid var(--line);overflow:auto;padding:8px 0 24px}
+aside h2{font-size:12px;font-weight:400;color:var(--mute);margin:16px 20px 4px}
+aside button{display:flex;justify-content:space-between;width:100%;padding:5px 20px}aside button:hover{background:var(--sub)}
+aside .on{background:var(--sub);box-shadow:inset 2px 0 var(--blue);font-weight:600}
+main{display:flex;min-width:0;min-height:0}.mid{flex:1;min-width:0;display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.bar h1{font-size:16px;margin:0}.bar input{margin-left:auto;width:240px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.flow{flex-basis:100%;color:var(--mute)}.flow b{color:var(--text);font-weight:400}.w{color:var(--green)}.r{color:var(--violet)}
+.grid{overflow:auto;flex:1}table{border-collapse:separate;border-spacing:0;min-width:100%}
+th,td{padding:7px 14px;border-bottom:1px solid var(--soft);border-right:1px solid var(--soft);white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis;text-align:left}
+th{position:sticky;top:0;background:var(--sub);border-bottom-color:var(--line);font-weight:600;cursor:pointer;z-index:1}th small{font-weight:400;display:block;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+tr{cursor:pointer}tbody tr:hover td{background:var(--sub)}tr.on td{background:color-mix(in srgb,var(--blue) 14%,var(--bg))!important}
+.more{padding:12px 20px;color:var(--blue)}
+.side{width:400px;border-left:1px solid var(--line);overflow:auto;padding:16px 20px 40px}
+.side h1{font-size:16px;margin:0;line-height:1.35}.side h2{font-size:13px;margin:24px 0 6px}.side .x{float:right;color:var(--mute);font-size:18px;line-height:1}
+.f{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--soft)}.f div{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+.l{display:block;width:100%;padding:6px 0;border-bottom:1px solid var(--soft)}button.l:hover span{text-decoration:underline}.l span{color:var(--blue)}.l small{display:block}
+.er{flex:1;overflow:auto;position:relative}.er>div{position:relative;width:1220px;height:800px;margin:0 auto}
+.er svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+path{fill:none;stroke:var(--line);stroke-width:1.5}path.d{stroke-dasharray:5 4}path.hw{stroke:var(--green)}path.hr{stroke:var(--violet)}path.hk{stroke:var(--blue)}.dim path:not([class*=" h"]){opacity:.25}
+.card{position:absolute;width:212px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;transition:opacity .15s}.card:hover{border-color:var(--blue)}
+.card>b{display:flex;justify-content:space-between;padding:7px 12px;background:var(--sub);border-bottom:1px solid var(--line)}.card>b small{font-weight:400}
+.card span{display:flex;justify-content:space-between;padding:3px 12px;font-size:12px}.card.sys{border-style:dashed}.card.sys>b{background:none}
+.dim .card:not(.near){opacity:.3}.key{position:sticky;left:0;bottom:0;padding:10px 20px;background:var(--bg);border-top:1px solid var(--line);color:var(--mute);display:flex;gap:24px}
+.key i{display:inline-block;width:22px;border-top:2px solid var(--line);vertical-align:middle;margin-right:8px}
+@media(max-width:900px){body{grid-template-columns:150px minmax(0,1fr)}header b{width:auto}.side{position:fixed;inset:48px 0 0 auto;width:min(400px,100%);background:var(--bg);z-index:5}.bar input{width:100%;margin:0}}
 </style>
 </head>
 <body>
-<nav id="tabs"></nav>
-<main><aside id="list"></aside><section id="view"></section></main>
-<script src="live.js"></script>
+<header id="top"></header><aside id="nav"></aside><main id="main"></main>
+<script src="db.js"></script>
 <script>
-const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
-const $=i=>document.getElementById(i),num=n=>n.toLocaleString('de')
-const day=d=>new Date(d).toDateString()===new Date().toDateString()
-const time=d=>new Date(d).toLocaleString('de',day(d)?{hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})
-const DEV={macbook:['mac','IRIS Mac'],'windows-pc':['win','IRIS Windows'],'second-brain':['wsl','IRIS WSL']}
-const KIND={chat:'Chat',wissen:'Wissen',summary:'Zusammenfassung',update:'Projekt-Eintrag',habit:'Gewohnheit',activity:'Arbeitsstand',proposal:'Vorschlag',profile:'Profil',output:'Text',feedback:'Rückmeldung'}
-const TABS=[['all','Alle'],['mac','IRIS Mac'],['win','IRIS Windows'],['wsl','IRIS WSL'],['gaia','Gaia'],['ki','Lokale KI'],['theia','Theia']]
-const PATH={search:'POST /search',sync:'POST /sync',notes:'POST /notes',history:'POST /history',inbox:'GET /inbox',decide:'POST /inbox',planer:'GET /planer'}
-const MEAN={search:'Wissen suchen',sync:'abgleichen',notes:'Chats abgeben',history:'Verlauf abfragen',inbox:'Vorschläge holen',decide:'Entscheidung melden',planer:'Planer holen'}
-const STATE={accepted:'angenommen',rejected:'abgelehnt',done:'erledigt',open:'wieder geöffnet'}
-const n=(k,one,many)=>k===1?'1 '+one:num(k)+' '+many
-const names=(list,total=list.length,yes)=>[...list.map(e=>({k:KIND[e.kind]||'',t:e.title,yes})),...(total>list.length?[{k:`und ${num(total-list.length)} weitere`,t:''}]:[])]
-// Teile eines Gesprächs: [System, Name, Zusatz]
-const G=['Gaia','Schnittstelle'],DB=['Gaia','Datenbank'],EMB=['Lokale KI','Vergleichen','embeddinggemma'],QW=['Lokale KI','Auswählen','qwen3.5:4b']
-// Schritt: [von, nach, Satz, {code, list, back, bad}]
-function talk(r){
- const d=r.detail,act=r.action==='inbox'&&d.key?'decide':r.action,theia=['inbox','decide','planer'].includes(act),[id,dev]=theia?['theia','Theia']:DEV[r.device]||['x',r.device]
- const e={at:r.at,act,on:[id,'gaia'],id:'r'+r.id},code=PATH[act]
- if(act==='search'){const hits=r.loaded||[],c=d.candidates;e.on.push('ki');e.title=`„${d.query}“`
-  e.sub=`${dev} sucht · ${d.filtered?(hits.length?n(hits.length,'Eintrag','Einträge')+' freigegeben':'nichts freigegeben'):'ohne Auswahl der KI'}`
-  e.parts=[[dev,'KI-Assistent'],[dev,'IRIS'],G,EMB,DB,QW]
-  e.steps=[[0,1,'Weißt du etwas dazu?',{list:[{t:d.query}]}],[1,2,'Such das bei allen Geräten',{code}],[2,3,'Mach die Frage vergleichbar'],[3,2,'Frage als Zahlen',{back:1}],[2,4,'Welche Einträge sind am ähnlichsten?'],[4,2,c!=null?n(c,'Eintrag','Einträge'):'höchstens 12 Einträge',{back:1}],[2,5,'Welche davon helfen wirklich?'],
-   d.filtered?[5,2,hits.length?`Freigegeben: ${hits.length}`+(c!=null?` von ${c}`:''):'Keiner hilft',{back:1,list:names(hits,hits.length,1)}]:[5,2,'Zu spät oder fehlgeschlagen, Gaia nimmt die 3 ähnlichsten',{back:1,bad:1}],
-   [2,1,hits.length?n(hits.length,'Eintrag','Einträge')+' mit vollem Text':'Nichts gefunden',{back:1,list:d.filtered?[]:names(hits)}],[1,0,d.filtered?'Das hilft dir':'Vielleicht hilft das, ungeprüft',{back:1}]]}
- else if(act==='sync'){const it=(r.entries||[]).filter(x=>x.kind!=='activity'),states=(r.entries||[]).length-it.length,ms=it.filter(x=>x.ms!=null);e.routine=!it.length&&!d.refused;e.title=d.stored?`${dev} bringt ${n(d.stored,'Änderung','Änderungen')}`:`${dev} holt ${n(d.sent,'Änderung','Änderungen')}`
-  e.sub=it[0]?`${KIND[it[0].kind]}${it[0].title?': '+it[0].title:''}`:states?'nur der Arbeitsstand':'von anderen Geräten'
-  e.parts=[[dev,'Gedächtnis','~/.iris'],[dev,'Abgleich','alle 2 Minuten'],G,DB]
-  e.steps=[[0,1,d.stored+d.refused?n(d.stored+d.refused,'Änderung','Änderungen')+' hier':'Hier ist nichts neu'],[1,2,d.stored?'Das ist neu. Was hast du für mich?':'Was hast du für mich?',{code}]]
-  if(d.stored)e.steps.push([2,3,'Speichern',{list:[...names(it,d.stored-states),...(states?[{k:n(states,'Arbeitsstand','Arbeitsstände'),t:''}]:[])]}])
-  if(d.refused)e.steps.push([2,1,`${num(d.refused)} zurückgewiesen, inzwischen woanders geändert`,{back:1,bad:1}])
-  e.steps.push([3,2,d.sent?n(d.sent,'Änderung','Änderungen')+' seit dem letzten Mal'+(d.stored?', eigene mitgezählt':''):'Nichts Neues',{back:1}],[2,1,'Hier, dein neuer Stand',{back:1}],[1,0,'Übernehmen',{back:1}])
-  if(ms.length){e.parts.push(EMB);e.on.push('ki');e.steps.push([3,4,'Danach: durchsuchbar machen',{list:ms.map(x=>({k:KIND[x.kind],t:x.title,z:x.ms+' ms'}))}],[4,3,'Ab jetzt zu finden',{back:1}])}}
- else if(act==='notes'){const it=r.entries||[];e.title=`${dev} gibt ${n(d.stored,'Chat','Chats')} ab`;e.sub=it[0]?.title||''
-  e.parts=[[dev,'Chat-Notizen'],[dev,'Abgleich'],G,DB];e.steps=[[0,1,n(d.stored,'neue oder geänderte Notiz','neue oder geänderte Notizen')],[1,2,'Das sind neue Chats',{code}],[2,3,'Speichern und zum Lesen vormerken',{list:names(it,d.stored)}],[2,1,'Angekommen',{back:1}]]}
- else if(act==='history'){const span=[d.first&&'ab '+new Date(d.first).toLocaleDateString('de'),d.last&&'bis '+new Date(d.last).toLocaleDateString('de')].filter(Boolean).join(' ')||'alles'
-  e.title=`Was war ${d.project?'bei '+d.project:'los'}?`;e.sub=`${dev} fragt den Verlauf · ${n(d.events,'Ereignis','Ereignisse')}`
-  e.parts=[[dev,'KI-Assistent'],[dev,'IRIS'],G,DB];e.steps=[[0,1,e.title],[1,2,'Verlauf, '+span,{code}],[2,3,'Alle Versionen aus dieser Zeit'],[3,2,n(d.events,'Ereignis','Ereignisse'),{back:1}],[2,1,'Hier ist der Verlauf',{back:1}],[1,0,'So war es',{back:1}]]}
- else if(act==='decide'){const t=r.target?.title||'Vorschlag';e.title=`${t}: ${STATE[d.state]||d.state}`;e.sub='Entscheidung in Theia';e.parts=[['Theia','Eingang'],G,DB]
-  e.steps=[[0,1,`Juan hat das ${STATE[d.state]||d.state}`,{code,list:[{t}]}],[1,2,d.state==='rejected'?'Als abgelehnt merken, auch als Wissen':'Neuen Stand merken'],[1,0,'Gespeichert',{back:1}]]
-  if(d.state==='accepted'&&['termin','kalender'].includes(r.target?.kind)){e.parts.unshift(['Mac','Kalender']);e.steps=e.steps.map(([a,b,...x])=>[a+1,b+1,...x]);e.steps.push([1,0,'Termin eintragen'])}}
- else{const k=d.open??d.accepted;e.title=act==='inbox'?'Theia holt die Vorschläge':'Theia holt den Planer';e.sub=act==='inbox'?`${num(k)} offen`:`${num(k)} angenommen`;e.parts=[['Theia',act==='inbox'?'Eingang':'Planer'],G,DB]
-  e.steps=[[0,1,act==='inbox'?'Was ist offen?':'Was habe ich angenommen?',{code}],[1,2,'Nachsehen'],[2,1,e.sub,{back:1}],[1,0,k?e.sub:'Nichts, also bleibt die Liste leer',{back:1}]]}
- return e}
-const WHY={old_chat:'Chat ist älter als 30 Tage',nothing_open:'nichts mehr offen',model_found_nothing:'die KI fand nichts',not_from_open:'stand nicht unter „Offen“',unclear:'zu unklar',neither_his_nor_a_plan:'weder deine Aufgabe noch ein klarer Plan',duplicate:'doppelt',over_limit:'zu viele',already_decided:'schon entschieden'}
-function own(r){const d=r.detail,sec=(r.ms/1000).toLocaleString('de',{maximumFractionDigits:1})+' s',e={at:r.at,on:['gaia','ki'],act:r.step,id:'o'+r.id},Q=['Lokale KI','Lesen',r.model||'nicht gebraucht'],W=['Gaia','Arbeiter'],fail=r.ok?null:[2,0,'Fehlgeschlagen: '+d.error,{back:1,bad:1}]
- e.parts=[W,DB,Q]
- if(r.step==='group'){e.title='Gaia ordnet Vorschläge nach Themen';e.sub=`${d.items} verglichen · ${d.changed.length} geändert`;e.steps=[[0,1,'Welche Vorschläge gibt es?'],[1,0,n(d.items,'Vorschlag','Vorschläge'),{back:1}],[0,2,'Was gehört zusammen?'],fail||[2,0,'Themen genannt, '+sec,{back:1}],[0,1,d.changed.length?n(d.changed.length,'Thema','Themen')+' geändert':'Nichts zu ändern']]}
- else if(r.step==='scan'){const no=(d.reasons||[]).map(x=>({t:WHY[x]||x}));e.title=`Gaia liest „${r.title||'Chat'}“`;e.sub=r.ok?n(d.proposals.length,'Vorschlag','Vorschläge')+' freigegeben':'fehlgeschlagen'
-  e.steps=[[1,0,'Dieser Chat ist neu',{list:[{t:r.title}]}]];if(d.asked)e.steps.push([0,2,'Ist hier noch etwas offen?'],fail||[2,0,'Antwort nach '+sec,{back:1}]);if(no.length)e.steps.push([0,0,'Aussortiert',{list:no}]);if(r.ok)e.steps.push([0,1,d.proposals.length?'Freigegeben für Theia':'Kein Vorschlag für Theia',{list:(r.made||[]).map(t=>({t,yes:1}))}])}
- else{e.title=r.step==='expire'?'Alter Vorschlag läuft ab':'Durchsuchbar machen fehlgeschlagen';e.sub=r.title||'';e.steps=[[0,1,e.title,{bad:!r.ok,list:r.title?[{t:r.title}]:[]}]]}
- return e}
-const before=(b,i)=>({at:b.at,on:['gaia','ki'],act:'before',id:'b'+i,title:`Gaia liest „${b.title}“`,sub:n(b.made.length,'Vorschlag','Vorschläge')+' freigegeben',note:'Vor dem Protokoll: nur das Ergebnis ist bekannt, nicht Dauer und Gründe.',parts:[['Gaia','Arbeiter'],DB,['Lokale KI','Lesen','qwen3.5:4b']],steps:[[1,0,'Dieser Chat ist neu',{list:[{t:b.title}]}],[0,2,'Ist hier noch etwas offen?'],[2,0,'Antwort',{back:1}],[0,1,'Freigegeben für Theia',{list:b.made.map(t=>({t,yes:1}))}]]})
-const L=window.LIVE||(typeof LIVE!=='undefined'?LIVE:null)
-const all=L?[...L.requests.map(talk),...(L.runs||[]).map(own),...(L.before||[]).map(before)].sort((a,b)=>new Date(b.at)-new Date(a.at)):[]
-let routine=false,[tab,act,pick]=location.hash.slice(1).split('/');tab||='all'
-function draw(){
- $('tabs').innerHTML=TABS.map(([i,t])=>`<button data-tab="${i}" class="${i===tab?'on':''}">${t}</button>`).join('')+`<small>${L?'Stand '+time(L.at):''}</small>`
- if(!L){$('view').innerHTML='<h1>Noch keine Daten</h1><p class="mute">Im Projektordner einmal <code>python3 snapshot.py</code> ausführen.</p>';return}
- const ends={};for(const e of L.endpoints){const a=e.action==='inbox'&&e.decision?'decide':e.action,t=['inbox','decide','planer'].includes(a)?'theia':DEV[e.device]?.[0]
-  if(tab==='all'||tab==='gaia'||t===tab||(tab==='ki'&&a==='search')){const x=ends[a]??={n:0,last:''};x.n+=e.n;if(e.last>x.last)x.last=e.last}}
- const mine=all.filter(e=>tab==='all'||e.on.includes(tab)),fits=mine.filter(e=>!act||e.act===act),quiet=fits.filter(e=>e.routine).length,seen=fits.filter(e=>routine||!e.routine||e.id===pick),e=seen.find(x=>x.id===pick)||seen[0]
- $('list').innerHTML=`<h2>${tab==='ki'?'Gebraucht für':tab==='gaia'||tab==='all'?'Gefragt wurde':'Fragt Gaia über'}</h2>`+Object.entries(ends).sort((a,b)=>b[1].last>a[1].last?1:-1).map(([a,x])=>`<button class="ep ${a===act?'on':''}" data-act="${a}"><span><code>${PATH[a]}</code> <small>${MEAN[a]}</small></span><small>${num(x.n)}×</small></button>`).join('')
-  +`<h2>${act?'Nur '+(PATH[act]||'gelesene Chats'):'Zuletzt'}</h2>`+(seen.map(x=>`<button class="ev ${x===e?'on':''}" data-id="${x.id}"><span>${esc(x.title)}</span><small>${time(x.at)}</small><small>${esc(x.sub)}</small></button>`).join('')||'<h2>Nichts Besonderes</h2>')+(quiet?`<button class="ev mute" data-quiet="1">${routine?'Routine ausblenden':n(quiet,'Routine-Abgleich','Routine-Abgleiche')+' zeigen'}</button>`:'')
- if(!e){$('view').innerHTML='';return}
- const N=e.parts.length,at=i=>(i+.5)/N*100,cols=`grid-template-columns:repeat(${N},minmax(0,1fr))`,groups=[]
- for(const p of e.parts){const g=groups.at(-1);g&&g[0]===p[0]?g[1]++:groups.push([p[0],1])}
- $('view').innerHTML=`<h1>${esc(e.title)}</h1><span class="mute">${esc(e.sub)}, ${time(e.at)}</span>${e.note?`<div class="mute">${e.note}</div>`:''}
- <div id="seq">${e.parts.map((_,i)=>`<div class="life" style="left:${at(i)}%"></div>`).join('')}
- <div class="heads" style="${cols}">${groups.map(([g,k])=>`<div class="sys" style="grid-column:span ${k}">${esc(g)}</div>`).join('')}${e.parts.map(p=>`<div class="part">${esc(p[1])}<small>${esc(p[2]||'')||'&nbsp;'}</small></div>`).join('')}</div>
- ${e.steps.map(([a,b,t,o={}])=>{const l=Math.min(a,b),r=Math.max(a,b),right=at(l)>45
-  return `<div class="step"><div class="say ${o.bad?'bad':''}" style="${right?`margin-left:auto;margin-right:${100-at(r)}%`:`margin-left:${at(l)}%`}">${esc(t)}${o.code?` <code class="mute">${o.code}</code>`:''}${o.list?.length?`<ul>${o.list.map(x=>`<li class="${x.yes?'yes':''}">${x.k?esc(x.k)+' ':''}<b>${esc(x.t)}</b>${x.z?' '+x.z:''}</li>`).join('')}</ul>`:''}</div>
-  <div class="arrow ${o.back?'back':''} ${b<a?'left':''}">${a===b?`<span class="self" style="left:${at(a)}%"></span>`:`<i style="left:${at(l)}%;width:${at(r)-at(l)}%"></i>`}</div></div>`}).join('')}</div>`}
-const go=()=>{history.replaceState(null,'',`#${tab}/${act||''}/${pick||''}`);draw()}
-document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,top=$('list').scrollTop
- if(d.tab){tab=d.tab;act=pick=''}else if(d.act){act=act===d.act?'':d.act;pick=''}else if(d.quiet)routine=!routine;else pick=d.id
- go();$('list').scrollTop=d.id||d.quiet?top:0;$('view').scrollTop=0}
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),$=i=>document.getElementById(i)
+const num=n=>Number(n).toLocaleString('de'),D=typeof DB==='undefined'?null:DB
+const time=d=>{const x=new Date(d);return isNaN(x)?d:x.toLocaleString('de',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}
+const WHO={macbook:'IRIS Mac','windows-pc':'IRIS Windows','second-brain':'IRIS WSL','local-ai':'Lokale KI',device:'Theia'}
+// Tabelle: [Name, Zeile darunter, Spalten [Feld, Name, Art], Titel-Feld, wer liest]
+const T={
+ chat:['Chats','Notizen aus der Claude-App',[['title','Titel'],['text','Text'],['project','Projekt'],['date','Datum']],'title',['Lokale KI','Suche']],
+ wissen:['Wissen','was aus Chats übrig bleibt',[['title','Titel'],['text','Text'],['chat_id','Chat','chat'],['project','Projekt'],['rejected','Abgelehnt'],['date','Datum']],'title',['Suche']],
+ proposal:['Vorschläge','was Theia zeigt',[['title','Titel'],['kind','Art'],['state','Stand'],['vorhaben','Thema'],['chat_id','Chat','chat'],['text','Text'],['start','Beginn'],['date','Datum']],'title',['Theia']],
+ update:['Projekt-Einträge','Entscheidungen und offene Punkte',[['project','Projekt'],['update_type','Art'],['update','Eintrag'],['context','Warum'],['resolved_at','Erledigt','time'],['timestamp','Angelegt','time']],'update',['IRIS','Suche']],
+ summary:['Zusammenfassungen','Stand je Projekt oder Thema',[['title','Titel'],['kind','Art'],['summary','Text'],['updated_at','Geändert','time']],'title',['IRIS','Suche']],
+ habit:['Gewohnheiten','was IRIS über dich gelernt hat',[['text','Gewohnheit'],['aspect','Bereich'],['when','Wann'],['evidence','Beleg'],['confirmed_in','Bestätigt'],['seen_at','Gesehen','time']],'text',['IRIS']],
+ activity:['Arbeitsstände','woran du wo arbeitest',[['project','Projekt'],['path','Ordner'],['sessions','Sitzungen'],['last_seen','Zuletzt','time']],'project',['IRIS']],
+ profile:['Profil','Sprache, Ton, Grenzen',[['language','Sprache'],['tone','Ton'],['format_preference','Format'],['boundaries','Regeln'],['updated_at','Geändert','time']],'language',['IRIS']],
+ feedback:['Rückmeldungen','Korrekturen am Stil',[['file','Datei'],['entry','Eintrag']],'file',['IRIS']],
+ device:['Geräte','wer Zugang hat',[['name','Name'],['last_seen','Zuletzt da','time'],['created_at','Angelegt','time']],'name',['Gaia']],
+ access_log:['Anfragen','was Geräte gefragt haben',[['at','Zeit','time'],['device','Gerät','who'],['action','Anfrage'],['detail','Inhalt']],'action',['Gaia']],
+ run_log:['Gaias Schritte','was Gaia selbst getan hat',[['at','Zeit','time'],['step','Schritt'],['kind','Tabelle'],['key','Eintrag'],['model','Modell'],['ms','ms'],['ok','Geklappt'],['detail','Ergebnis']],'step',['Gaia']],
+ chunk:['Suchindex','Textstücke für die Suche',[['kind','Tabelle'],['key','Eintrag'],['n','Stück'],['length','Zeichen']],'key',['Suche']]}
+const REAL=['chat','wissen','proposal','update','summary','habit','activity','profile','feedback'],SYS=['device','access_log','run_log','chunk']
+const R={},by={},vers={},used={};for(const k in T)R[k]=[]
+if(D){for(const r of D.records)R[r.kind]?.push({...r.data,_k:r.key,_by:r.device,_at:r.changed_at})
+ R.device=D.devices.map(d=>({...d,_k:d.name}));R.access_log=D.access.map(a=>({...a,action:a.action==='inbox'&&a.detail.key?'inbox (Entscheidung)':a.action,_k:String(a.id)}))
+ R.run_log=(D.runs||[]).map(a=>({...a,_k:String(a.id)}));R.chunk=D.chunks.map(([kind,key,n,length])=>({kind,key,n,length,_k:`${kind}/${key}/${n}`}))
+ for(const k in R){by[k]=new Map(R[k].map(r=>[r._k,r]))}
+ for(const[k,key,d,at]of D.versions)(vers[k+'/'+key]??=[]).push([d,at])
+ for(const a of D.access)for(const l of a.detail.loaded||[])(used[l]??=[]).push(a)}
+const name=(t,r)=>{const v=r[T[t][3]];return t==='chunk'?(by[r.kind]?.get(r.key)?name(r.kind,by[r.kind].get(r.key)):r.key)+`, Stück ${r.n+1}`:typeof v==='string'&&v?v.slice(0,140):r._k}
+const group=k=>{const m=new Map();for(const r of R[k[0]])for(const v of[r[k[1]]])if(v){m.has(v)||m.set(v,[]);m.get(v).push(r)}return m},idx={}
+const find=(t,f,v)=>(idx[t+f]??=group([t,f])).get(v)||[]
+// Verknüpfte Zeilen: [Überschrift, Tabelle, Zeilen]
+function links(t,r){const o=[],add=(h,tt,rows)=>rows.length&&o.push([h,tt,rows]),one=(tt,k)=>{const x=by[tt]?.get(k);return x?[x]:[]}
+ if(t==='chat'){add('Daraus entstandenes Wissen','wissen',find('wissen','chat_id',r._k));add('Daraus entstandene Vorschläge','proposal',find('proposal','chat_id',r._k))}
+ if(t==='wissen'||t==='proposal')add('Kommt aus dem Chat','chat',one('chat',r.chat_id))
+ if(t==='wissen')add('Abgelehnter Vorschlag','proposal',one('proposal',r._k))
+ if(t==='proposal')add('Als Wissen gemerkt','wissen',one('wissen',r._k))
+ if(t==='update'){add('Stand des Projekts','summary',find('summary','title',r.project));add('Ersetzt','update',one('update',r.replaces));add('Im selben Projekt','update',find('update','project',r.project).filter(x=>x!==r))}
+ if(t==='summary')add('Einträge des Projekts','update',find('update','project',r.title))
+ if(t==='activity')add('Einträge des Projekts','update',find('update','project',r.project))
+ if(t==='device')add('Letzte Anfragen','access_log',find('access_log','device',r.name))
+ if(t==='access_log'){add('Gerät','device',one('device',r.device));const m={};for(const l of r.detail.loaded||[]){const[a,...b]=l.split('/'),x=by[a]?.get(b.join('/'));if(x)(m[a]??=[]).push(x)}for(const a in m)add('Freigegeben: '+T[a][0],a,m[a]);if(r.detail.key)add('Vorschlag','proposal',one('proposal',r.detail.key))}
+ if(t==='run_log'||t==='chunk')add('Gehört zu',r.kind,one(r.kind,r.key))
+ if(t==='run_log')add('Vorschläge','proposal',[...(r.detail.proposals||[]),...(r.detail.changed||[])].flatMap(k=>one('proposal',k)))
+ if(REAL.includes(t)){add('Im Suchindex','chunk',(idx.ch??=group(['chunk','key'])).get(r._k)?.filter(c=>c.kind===t)||[]);add('Gaias Schritte','run_log',find('run_log','key',r._k).filter(c=>c.kind===t))}
+ return o}
+const show=(v,a,long)=>v==null||v===''?'<span class="mute">–</span>':a==='time'?esc(time(v)):a==='who'?esc(WHO[v]||v):a==='chat'?(x=>x?esc(name('chat',x)):esc(v))(by.chat.get(v)):v===true?'ja':v===false?'nein':typeof v==='object'?(Array.isArray(v)&&!long?num(v.length):`<code>${esc(JSON.stringify(v,null,long?1:0)).slice(0,long?6000:200)}</code>`):esc(long?v:String(v).slice(0,200))
+const writes=t=>{const m=new Map();for(const w of D.written)if(w.kind===t)m.set(WHO[w.device]||w.device,w);return[...m].sort((a,b)=>b[1].n-a[1].n)}
+let view,t,key,q='',sort=null,dir=1,max=200
+function read(){[view='tabelle',t='wissen',key='']=location.hash.slice(2).split('/').map(decodeURIComponent);if(!['tabelle','schema'].includes(view))view='tabelle';if(!T[t])t='wissen'}
+const url=(v,tt,k)=>`#/${v}/${tt}${k?'/'+encodeURIComponent(k):''}`
+function rows(){let l=R[t];const s=q.trim().toLowerCase();if(s)l=l.filter(r=>JSON.stringify(r).toLowerCase().includes(s))
+ if(sort)l=[...l].sort((a,b)=>{const x=a[sort]??'',y=b[sort]??'';return(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'de'))*dir});return l}
+function grid(){const l=rows(),cols=[...T[t][2],...(REAL.includes(t)?[['_by','Geschrieben von','who'],['_at','Zuletzt geändert','time']]:[])]
+ $('grid').innerHTML=`<table><thead><tr>${cols.map(([f,n])=>`<th data-sort="${f}">${n}${sort===f?(dir>0?' ↑':' ↓'):''}<small class="mute">${f==='_by'?'device':f==='_at'?'changed_at':f}</small></th>`).join('')}</tr></thead><tbody>${l.slice(0,max).map(r=>`<tr data-row="${esc(r._k)}" class="${r._k===key?'on':''}">${cols.map(([f,,a])=>`<td>${show(r[f],a)}</td>`).join('')}</tr>`).join('')}</tbody></table>${l.length>max?`<button class="more" data-more="1">${num(l.length-max)} weitere zeigen</button>`:l.length?'':'<div class="more mute">Keine Zeilen</div>'}`;$('count').textContent=num(l.length)+' Zeilen'}
+function side(){const r=by[t].get(key);if(!r)return'';const v=vers[t+'/'+key]||[],u=used[t+'/'+key]||[]
+ const list=(h,x)=>`<h2>${h}</h2>${x}`
+ return `<div class="side"><button class="x" data-go="${url('tabelle',t)}" aria-label="Schließen">×</button><h1>${esc(name(t,r))}</h1><code class="mute">${esc(r._k)}</code>
+ ${links(t,r).map(([h,tt,l])=>list(`${esc(h)} <small>${l.length>1?num(l.length):''}</small>`,l.slice(0,8).map(x=>`<button class="l" data-go="${esc(url('tabelle',tt,x._k))}"><span>${esc(tt==='access_log'?x.action+', '+time(x.at):tt==='run_log'?x.step+', '+time(x.at):name(tt,x))}</span></button>`).join(''))).join('')}
+ ${u.length?list(`Von der KI für eine Suche freigegeben <small>${num(u.length)}</small>`,u.slice(0,8).map(a=>`<button class="l" data-go="${url('tabelle','access_log',a.id)}"><span>„${esc(a.detail.query)}“</span><small>${esc(WHO[a.device]||a.device)}, ${time(a.at)}</small></button>`).join('')):''}
+ ${list('Felder',T[t][2].map(([f,n,a])=>`<div class="f"><span class="mute">${n}</span><div>${show(r[f],a,1)}</div></div>`).join(''))}
+ ${v.length?list(`Geschrieben <small>${num(v.length)}×</small>`,v.slice(0,10).map(([d,at])=>`<div class="f"><span class="mute">${time(at)}</span><div>${esc(WHO[d]||d)}</div></div>`).join('')):''}</div>`}
+// Schema: Platz der Karten, dann Verbindungen [von, nach, Art: w schreibt, r liest, k Verweis, fester Schlüssel?]
+const ACT={iris:['IRIS','Mac, Windows, WSL'],ki:['Lokale KI','qwen3.5, embeddinggemma'],theia:['Theia','liest und entscheidet'],suche:['Suche','aus IRIS']}
+const POS={iris:[0,300],chat:[252,16],update:[252,164],summary:[252,312],habit:[252,460],activity:[252,608],ki:[504,16],proposal:[756,16],wissen:[756,200],chunk:[756,420],theia:[1008,40],suche:[1008,444]}
+const E=[['iris','chat','w'],['iris','update','w'],['iris','summary','w'],['iris','habit','w'],['iris','activity','w'],['chat','ki','r'],['ki','wissen','w'],['ki','proposal','w'],['proposal','theia','r'],['chat','chunk','k',1,104],['proposal','wissen','k'],['update','summary','k'],['update','chunk','k',1],['summary','chunk','k',1],['wissen','chunk','k',1],['chunk','suche','r']]
+function schema(){$('main').innerHTML=`<div class="mid"><div class="er" id="er"><div><svg aria-hidden="true"></svg>${Object.entries(POS).map(([k,[x,y]])=>{const a=ACT[k];return a?`<div class="card sys" data-c="${k}" style="left:${x}px;top:${y}px"><b>${a[0]}</b><span class="mute">${a[1]}</span></div>`:`<button class="card" data-c="${k}" data-go="${url('tabelle',k)}" style="left:${x}px;top:${y}px"><b>${T[k][0]}<small>${num(R[k].length)}</small></b>${(k==='chunk'?T[k][2]:[['key','Schlüssel'],...[...T[k][2]].sort((a,b)=>(b[2]==='chat')-(a[2]==='chat'))]).slice(0,4).map(([f,n,l])=>`<span>${n}<code class="mute">${l==='chat'?'→ chat':f}</code></span>`).join('')}</button>`}).join('')}</div>
+ <div class="key"><span><i style="border-color:var(--green)"></i>schreibt</span><span><i style="border-color:var(--violet)"></i>liest</span><span><i style="border-color:var(--blue)"></i>gehört zusammen</span><span><i style="border-top-style:dashed"></i>nur über das Programm verbunden</span></div></div></div>`
+ const er=$('er').firstChild,c=k=>er.querySelector(`[data-c=${k}]`)
+ const line=h=>{er.className=h?'dim':'';const near=new Set([h]);er.querySelector('svg').innerHTML=E.map(([a,b,s,fk,low])=>{const p=c(a),z=c(b),on=!h||a===h||b===h;if(on){near.add(a);near.add(b)}
+   const same=p.offsetLeft===z.offsetLeft,y=p.offsetTop+(low||Math.min(46,p.offsetHeight/2)),v=z.offsetTop+Math.min(46,z.offsetHeight/2),x=p.offsetLeft+p.offsetWidth
+   const up=p.offsetTop<z.offsetTop?[p.offsetTop+p.offsetHeight,z.offsetTop]:[p.offsetTop,z.offsetTop+z.offsetHeight],m=p.offsetLeft+p.offsetWidth/2
+   const d=same?`M${m} ${up[0]}V${up[1]}`:`M${x} ${y}C${(x+z.offsetLeft)/2} ${y} ${(x+z.offsetLeft)/2} ${v} ${z.offsetLeft} ${v}`
+   return `<path class="${s==='k'&&!fk?'d':''} ${on?'h'+s:''}" d="${d}"/>`}).join('');er.querySelectorAll('.card').forEach(x=>x.classList.toggle('near',near.has(x.dataset.c)))}
+ line('');er.onmouseover=e=>line(e.target.closest('.card')?.dataset.c||'');er.onmouseleave=()=>line('')}
+function draw(){read()
+ $('top').innerHTML=`<b>Gaia Datenbank</b><button class="${view==='tabelle'?'on':''}" data-go="${url('tabelle',t)}">Tabellen</button><button class="${view==='schema'?'on':''}" data-go="${url('schema',t)}">Schema</button><a href="gespraeche.html">Gespräche</a><small>${D?`${num(Math.round(D.size/1e6))} MB, Stand ${time(D.at)}`:''}</small>`
+ if(!D){$('main').innerHTML='<div class="bar">Noch keine Daten. Im Projektordner <code>python3 snapshot.py</code> ausführen.</div>';return}
+ const item=k=>`<button class="${view==='tabelle'&&k===t?'on':''}" data-go="${url('tabelle',k)}"><span>${T[k][0]}</span><small>${num(R[k].length)}</small></button>`
+ $('nav').innerHTML='<h2>Inhalte</h2>'+REAL.map(item).join('')+'<h2>System</h2>'+SYS.map(item).join('')
+ if(view==='schema')return schema()
+ const old=$('grid'),keep=old&&old.dataset.t===t?[old.scrollTop,old.scrollLeft]:[0,0],w=REAL.includes(t)?writes(t):[]
+ $('main').innerHTML=`<div class="mid"><div class="bar"><h1>${T[t][0]}</h1><code class="mute">${REAL.includes(t)?'record / '+t:t}</code><span class="mute">${T[t][1]}</span><small id="count"></small><input id="q" type="search" placeholder="In allen Feldern suchen" aria-label="In allen Feldern suchen" value="${esc(q)}">
+ <div class="flow">${w.length?`<span class="w">schreibt</span> ${w.map(([n,x])=>`<b>${esc(n)}</b> ${num(x.n)}×, zuletzt ${time(x.last)}`).join(' · ')} &nbsp; `:''}<span class="r">liest</span> <b>${T[t][4].join(', ')}</b></div></div><div class="grid" id="grid" data-t="${t}"></div></div>${key?side():''}`
+ grid();[$('grid').scrollTop,$('grid').scrollLeft]=keep;$('q').oninput=e=>{q=e.target.value;max=200;grid()}}
+document.onclick=e=>{const x=e.target.closest('[data-go],[data-sort],[data-more],[data-row]');if(!x)return;const d=x.dataset
+ if(d.go)location.hash=d.go;else if(d.sort){dir=sort===d.sort?-dir:1;sort=d.sort;grid()}else if(d.more){max+=500;grid()}else location.hash=url('tabelle',t,d.row)}
+let last;addEventListener('hashchange',()=>{const was=t;read();if(t!==was){q='';sort=null;max=200}draw()})
 draw()
 </script>
 </body>
